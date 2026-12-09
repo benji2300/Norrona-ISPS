@@ -2,217 +2,401 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a2342" id="themeColor">
 <title>Norrøna ISPS</title>
+<link rel="icon" id="favicon" href="https://www.smyrilline.com/wp-content/themes/lunnar-smyrilline/images/logo.svg">
+<link rel="apple-touch-icon" id="touchIcon" href="https://www.smyrilline.com/wp-content/themes/lunnar-smyrilline/images/logo.svg">
 <style>
 :root{
-  --navy:#0b2a4a; --navy2:#123c68; --gold:#e9b949; --gold-d:#c99a2e;
-  --bg:#eef2f7; --card:#ffffff; --line:#dbe3ec; --text:#17283b; --muted:#64768a;
-  --green:#1f9d63; --red:#d24b57; --blue:#2563a8;
+  --bg:#0a2342; --bg2:#071a31; --panel:#12315a; --panel2:#0d2748; --line:#2e5282;
+  --text:#eaf1fa; --muted:#a5b9d1; --accent:#e9b949; --accent-ink:#14181f;
+  --field:#f6f9fd; --field-ink:#0b1f38; --field-line:#8fa9c8;
+  --ok:#1f9d63; --bad:#d9525e;
 }
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;min-height:100vh}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--text);background:var(--bg);
+  background-image:radial-gradient(1100px 520px at 12% -8%,var(--panel) 0,transparent 62%);
+  font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 button,input,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+.hidden{display:none!important}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
 
 /* ---------- header ---------- */
-.top{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-bottom:4px solid var(--gold)}
-.top-in{max-width:1280px;margin:0 auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.brand{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.brand h1{margin:0;font-size:clamp(22px,3.6vw,36px);letter-spacing:.14em;font-weight:800;line-height:1.1}
-.brand h1 span{color:var(--gold)}
-.sub{font-size:13px;letter-spacing:.35em;color:#b9cde3;font-weight:600}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 13px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.04em;background:rgba(210,75,87,.18);border:1px solid rgba(255,140,150,.6);color:#ffd5d9}
-.pill i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(210,75,87,.25)}
-.pill.online{background:rgba(31,157,99,.18);border-color:rgba(110,225,170,.7);color:#c9f7e1}
-.pill.online i{background:#3ddc97;box-shadow:0 0 0 3px rgba(61,220,151,.25)}
-.top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.top{background:linear-gradient(120deg,var(--bg2),var(--panel2));border-bottom:3px solid var(--accent)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px}
+.brand{display:flex;flex-direction:column;gap:7px;align-items:flex-start;min-width:0}
+h1{margin:0;font-size:clamp(20px,4.6vw,34px);letter-spacing:.1em;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+h1 b{color:var(--accent)}
+.sub{font-size:13px;letter-spacing:.35em;color:var(--muted);font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 13px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.05em;
+  background:rgba(217,82,94,.2);border:1px solid rgba(255,140,150,.7);color:#ffd9dc}
+.pill i{width:10px;height:10px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 3px rgba(217,82,94,.3)}
+.pill.online{background:rgba(31,157,99,.2);border-color:rgba(110,225,170,.75);color:#cdf8e3}
+.pill.online i{background:#3ddc97;box-shadow:0 0 0 3px rgba(61,220,151,.28)}
 
 /* ---------- buttons ---------- */
-.btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:9px;padding:9px 16px;cursor:pointer;font-weight:600;transition:.15s;white-space:nowrap}
-.btn:hover{border-color:#b6c4d4;background:#f6f9fc}
-.btn.gold{background:var(--gold);border-color:var(--gold-d);color:#2b2000}
-.btn.gold:hover{background:#f1c660}
-.btn.ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
-.btn.ghost:hover{background:rgba(255,255,255,.2)}
-.btn.add{background:#e8f6ef;border-color:#a9dcc2;color:#146b43}
-.btn.add:hover{background:#d8f0e4}
-.btn.del{background:#fdeceE;border-color:#f1b7bd;color:#a3222f}
-.btn.del:hover{background:#fbdadd}
-.btn.sq{width:38px;height:38px;padding:0;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.btn{min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:700;transition:filter .15s;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover{filter:brightness(1.18)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.gold{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.add{background:#17583f;border-color:#2c9d70;color:#d8f7e8}
+.btn.del{background:#6a2430;border-color:#c7596a;color:#ffe3e6}
+.btn.sq{min-width:44px;width:44px;padding:0;font-size:22px;line-height:1}
+.btn.sm{min-height:36px;min-width:36px;padding:4px 10px;font-size:14px}
 
-/* ---------- layout ---------- */
-main{max-width:1280px;margin:0 auto;padding:22px 24px 50px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(11,42,74,.06)}
-.filters{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;padding:18px 20px}
-.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--muted);margin-bottom:6px}
-.field input,.field select{height:42px;min-width:190px;border:1px solid var(--line);border-radius:9px;padding:0 12px;background:#fff;font-weight:600}
-.field input:focus,.field select:focus,td input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,168,.15)}
-.note{color:var(--muted);font-size:13px;flex:1;min-width:220px}
+/* ---------- form controls ---------- */
+.inp,td input,select,.fld input,.login input{
+  width:100%;height:46px;background:var(--field);color:var(--field-ink);border:2px solid var(--field-line);border-radius:10px;padding:0 12px;font-size:16px;font-weight:600;min-width:0}
+td input{font-weight:500}
+input::placeholder{color:#7c8ea6;font-weight:400}
+input:focus,select:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+input[type=color]{padding:3px;height:46px;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:0 0 auto}
+select{appearance:auto}
+.fld label,.lbl{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted);margin:0 0 6px;text-transform:uppercase}
+.timecell{display:flex;gap:6px;align-items:center}
+td input.clock{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+td input.clock.filled{background:#d6f5e4;border-color:#35a874;color:#0b4a2e}
+.timecell .clr{flex:0 0 auto;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0}
+.timecell .clr.off{visibility:hidden}
 
-.tabs{display:flex;gap:6px;margin:22px 0 14px;padding:5px;background:#dfe7f0;border-radius:12px;width:fit-content;max-width:100%;flex-wrap:wrap}
-.tab{border:0;background:transparent;padding:10px 20px;border-radius:9px;font-weight:700;color:#41566d;cursor:pointer}
-.tab:hover{background:rgba(255,255,255,.6)}
-.tab.active{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(11,42,74,.3)}
+/* ---------- cards / layout ---------- */
+main.wrap{padding-top:20px;padding-bottom:56px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.25);margin-bottom:18px}
+.card>h2,.card>.chead{margin:0}
+.pad{padding:18px 20px}
+.filters{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;padding:18px 20px}
+.filters .fld{flex:0 1 220px;min-width:160px}
+.note{color:var(--muted);font-size:13px;flex:1 1 240px}
 
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 20px;border-bottom:1px solid var(--line)}
-.panel-head h2{margin:0;font-size:20px;letter-spacing:.1em;color:var(--navy)}
-.count{font-size:13px;color:var(--muted);font-weight:600;margin-left:10px;letter-spacing:0}
-.upload{display:flex;align-items:center;gap:10px}
+.tabs{display:flex;gap:6px;margin:20px 0 14px;padding:5px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tab{flex:0 0 auto;min-height:44px;border:0;background:transparent;padding:10px 20px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--text);background:var(--panel2)}
+.tab.active{background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line)}
+.panel-head h2{margin:0;font-size:20px;letter-spacing:.1em;color:var(--accent);overflow-wrap:anywhere}
+.count{font-size:13px;color:var(--muted);font-weight:600;margin-left:8px;letter-spacing:0}
 .upload input{display:none}
-.hidden{display:none!important}
 
+/* ---------- table ---------- */
 .scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:720px}
-th{background:var(--navy);color:#fff;text-align:left;font-size:12px;letter-spacing:.08em;padding:13px 12px;white-space:nowrap;font-weight:700}
-th:first-child{border-top-left-radius:0}
-td{padding:7px 8px;border-bottom:1px solid #edf1f6}
-tbody tr:nth-child(even){background:#f8fafc}
-tbody tr:hover{background:#f0f5fb}
-td input{width:100%;height:38px;border:1px solid transparent;background:transparent;border-radius:8px;padding:0 10px;min-width:100px}
-td input:hover{border-color:var(--line);background:#fff}
-td input:focus{background:#fff}
-td input.clock{width:110px;min-width:110px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
-td input.clock::placeholder{color:#b3bfcc;font-weight:500}
-td input.clock.filled{color:#0f6b43;background:#e8f6ef;border-color:#bfe5d1}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th{background:var(--bg2);color:var(--accent);text-align:left;font-size:12px;letter-spacing:.08em;padding:13px 12px;white-space:nowrap;font-weight:800;text-transform:uppercase}
+td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:nth-child(even){background:rgba(0,0,0,.12)}
 td.act{white-space:nowrap;width:1%;text-align:right}
 td.act .btn+.btn{margin-left:6px}
 .empty{padding:34px 20px;text-align:center;color:var(--muted)}
-.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-#status.err{color:#b02a37;font-weight:600}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+#status.err{color:#ffb4ba;font-weight:700}
 .add-row{padding:14px 20px;border-top:1px solid var(--line)}
 
 /* ---------- connection banner ---------- */
-.banner{background:#fff8e6;border:1px solid #f0d58a;border-radius:14px;padding:16px 20px;margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.banner b{display:block;margin-bottom:2px}
-.banner .grow{flex:1;min-width:260px}
-.banner input{height:40px;border:1px solid #e0c36a;border-radius:9px;padding:0 12px;width:100%;margin-top:8px;background:#fff}
+.banner{background:#3b3010;border:1px solid #a8872a;border-radius:14px;padding:16px 20px;margin:18px 0 0;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.banner .grow{flex:1 1 280px}
+.banner b{display:block;margin-bottom:6px}
 
-@media(max-width:700px){
-  .top-in,main{padding-left:14px;padding-right:14px}
-  .tab{padding:9px 12px;font-size:14px}
-  .field input,.field select{min-width:150px}
+/* ---------- settings page ---------- */
+.login{max-width:420px;margin:40px auto;padding:24px}
+.login h2{margin:0 0 6px;color:var(--accent)}
+.login .fld{margin:16px 0}
+.sethead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+.sethead h2{margin:0;font-size:24px;letter-spacing:.08em}
+.chead{padding:16px 20px;border-bottom:1px solid var(--line);font-weight:800;letter-spacing:.08em;color:var(--accent);text-transform:uppercase;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.help{font-size:13px;color:var(--muted);margin:6px 0 0}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:8px;align-items:center}
+.item .inp{flex:1 1 auto}
+details.tabcard{border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin-bottom:12px}
+details.tabcard>summary{cursor:pointer;padding:14px 16px;font-weight:800;list-style:none;display:flex;gap:10px;align-items:center;justify-content:space-between}
+details.tabcard>summary::-webkit-details-marker{display:none}
+details.tabcard>summary::after{content:"▾";color:var(--accent);font-size:18px}
+details.tabcard[open]>summary::after{content:"▴"}
+details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
+.fieldrow{display:grid;grid-template-columns:1fr 170px auto;gap:8px;align-items:center;margin-bottom:8px}
+.check{display:flex;align-items:center;gap:10px;font-weight:600}
+.savebar{position:sticky;bottom:0;z-index:5;margin-top:10px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--bg2);border-top:3px solid var(--accent);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.savebar .msg{font-size:14px;color:var(--muted)}
+.savebar .msg.err{color:#ffb4ba;font-weight:700}
+.savebar .msg.ok{color:#8fe3b8;font-weight:700}
+.favprev{width:46px;height:46px;border-radius:10px;border:2px solid var(--field-line);background:#fff;object-fit:contain;padding:4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.warn{background:#4a2a10;border:1px solid #c98a3a;color:#ffe2bd;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+
+/* ---------- tablet + phone: every line becomes a card ---------- */
+@media(max-width:899px){
+  .wrap{padding:0 14px}
+  .scroll{overflow:visible}
+  table,thead,tbody,tr,td{display:block}
+  table{min-width:0}
+  thead{display:none}
+  tbody tr,tbody tr:nth-child(even){display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+  td{padding:0;border:0}
+  td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin-bottom:5px;text-transform:uppercase}
+  td.act{grid-column:1/-1;width:auto;text-align:right;display:flex;justify-content:flex-end;gap:8px}
+  td.act .btn+.btn{margin-left:0}
+  tbody tr.msgrow{display:block;border:0;background:none;margin:0;padding:0}
+  .timecell .clr{width:44px;height:46px}
+  .timecell .clr.off{display:none}
 }
+@media(max-width:560px){
+  .top-in{padding-top:14px;padding-bottom:14px}
+  .top-actions,.top-actions .btn{width:100%}
+  .filters .fld{flex:1 1 100%}
+  .panel-head .upload,.panel-head .upload .btn{width:100%}
+  .tab{padding:10px 14px}
+  .fieldrow{grid-template-columns:1fr;padding-bottom:12px;margin-bottom:12px;border-bottom:1px dashed var(--line)}
+  .fieldrow .acts{justify-content:flex-end}
+  .savebar .btn{flex:1}
+  tbody tr,tbody tr:nth-child(even){grid-template-columns:1fr}
+}
+.acts{display:flex;gap:6px}
 </style>
 </head>
 <body>
 
-<header class="top"><div class="top-in">
+<header class="top"><div class="wrap top-in">
   <div class="brand">
     <span id="pill" class="pill" title="Connection to the Cloudflare database"><i></i><span id="pillText">Offline</span></span>
-    <h1>WELCOME ABOARD <span>NORRØNA</span></h1>
-    <div class="sub">ISPS</div>
+    <h1 id="h1">WELCOME ABOARD <b>NORRØNA</b></h1>
+    <div class="sub" id="sub">ISPS</div>
   </div>
-  <div class="top-actions">
-    <button id="settings" class="btn ghost" title="Connection settings">⚙ Connection</button>
+  <div class="top-actions" id="topActions">
     <button id="download" class="btn gold">⬇ Download log</button>
   </div>
 </div></header>
 
-<main>
+<div class="wrap">
   <div id="banner" class="banner hidden">
     <div class="grow">
       <b>Connect to Cloudflare</b>
       <span id="bannerText">Paste the address of your Cloudflare Worker (for example https://norrona-isps.yourname.workers.dev).</span>
-      <input id="apiUrl" placeholder="https://norrona-isps.yourname.workers.dev" autocomplete="off" spellcheck="false">
+      <input id="apiUrl" class="inp" style="margin-top:8px" placeholder="https://norrona-isps.yourname.workers.dev" autocomplete="off" spellcheck="false">
     </div>
     <button id="saveUrl" class="btn gold">Save &amp; connect</button>
   </div>
+</div>
 
+<!-- =============================== LOG VIEW =============================== -->
+<main id="viewLog" class="wrap">
   <section class="card filters">
-    <div class="field"><label for="date">DATE</label><input id="date" type="date"></div>
-    <div class="field"><label for="port">PORT</label>
-      <select id="port"><option>Torshavn</option><option>Hirtshals</option><option>Seyðisfjörður</option></select></div>
-    <div class="note">Entries can be made up to 30 days ahead. Each date and port has its own log, shared live between all devices.</div>
+    <div class="fld"><label for="date">Date</label><input id="date" type="date"></div>
+    <div class="fld"><label for="port">Port</label><select id="port"></select></div>
+    <div class="note" id="dateNote"></div>
   </section>
 
-  <nav class="tabs" aria-label="Menu">
-    <button class="tab active" data-tab="staff">Smyril Line staff</button>
-    <button class="tab" data-tab="visitors">Visitor list</button>
-    <button class="tab" data-tab="on">Crew sign on</button>
-    <button class="tab" data-tab="off">Crew sign off</button>
-  </nav>
+  <nav class="tabs" id="tabs" aria-label="Menu"></nav>
 
   <section class="card">
     <div class="panel-head">
-      <h2><span id="title">SMYRIL LINE STAFF</span><span id="count" class="count"></span></h2>
+      <h2><span id="title"></span><span id="count" class="count"></span></h2>
       <div id="uploadBox" class="upload">
         <label class="btn" for="upload">⬆ Upload list</label>
         <input id="upload" type="file" accept=".xlsx,.csv,.txt">
       </div>
     </div>
     <div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
-    <div id="addRow" class="add-row hidden"><button id="addBtn" class="btn add">＋ Add crew member</button></div>
+    <div id="addRow" class="add-row hidden"><button id="addBtn" class="btn add">＋ Add line</button></div>
     <div class="foot"><span id="help"></span><span id="status"></span></div>
   </section>
+</main>
+
+<!-- ============================== SETTINGS VIEW ============================== -->
+<main id="viewAdmin" class="wrap hidden">
+  <section id="adminLogin" class="card login hidden">
+    <h2>Settings</h2>
+    <div class="help">Enter the admin code to change the site settings.</div>
+    <div class="fld"><label for="adminCode">Admin code</label><input id="adminCode" type="password" autocomplete="current-password" placeholder="Admin code"></div>
+    <div class="row"><button id="adminGo" class="btn gold">Log in</button><a id="backFromLogin" class="btn" href="#">← Back to log</a></div>
+    <div id="loginMsg" class="help" style="color:#ffb4ba;font-weight:700"></div>
+  </section>
+
+  <div id="adminPanel" class="hidden">
+    <div class="sethead">
+      <h2>Settings</h2>
+      <div class="row"><a id="backLink" class="btn" href="#">← Back to log</a><button id="adminLogout" class="btn">Log out</button></div>
+    </div>
+    <div id="defaultWarn" class="warn hidden"></div>
+
+    <section class="card">
+      <div class="chead">General</div>
+      <div class="pad grid">
+        <div class="fld"><label for="sTitle">Page title</label><input id="sTitle" maxlength="80"><div class="help">The last word is shown in the accent colour.</div></div>
+        <div class="fld"><label for="sSub">Subtitle</label><input id="sSub" maxlength="80"></div>
+        <div class="fld"><label for="sDays">Days ahead allowed</label><input id="sDays" type="number" min="0" max="365" inputmode="numeric"><div class="help">How far into the future entries can be made.</div></div>
+        <div class="fld"><label for="sPoll">Refresh every (seconds)</label><input id="sPoll" type="number" min="2" max="60" inputmode="numeric"><div class="help">How often devices fetch other people's changes.</div></div>
+        <div class="fld"><label for="sBg">Background colour</label><input id="sBg" type="color"><div class="help">Use a dark colour.</div></div>
+        <div class="fld"><label for="sAccent">Accent colour</label><input id="sAccent" type="color"></div>
+      </div>
+      <div class="pad" style="border-top:1px solid var(--line)">
+        <div class="lbl">Browser tab icon (favicon)</div>
+        <div class="row">
+          <img id="favPrev" class="favprev" alt="Icon preview">
+          <input id="sFav" class="inp" style="flex:1 1 260px" placeholder="https://… (image address) – or upload a file" spellcheck="false">
+          <label class="btn" for="sFavFile">⬆ Upload icon</label>
+          <input id="sFavFile" type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp,image/x-icon" class="hidden">
+          <button id="favReset" class="btn" type="button">Default</button>
+        </div>
+        <div class="help">Default is the Smyril Line logo from smyrilline.com. An uploaded file (SVG or PNG, max ~150 KB) is stored in the database and shown on every device.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="chead">Ports</div>
+      <div class="pad">
+        <div id="portList" class="list"></div>
+        <div style="margin-top:12px"><button id="addPort" class="btn add">＋ Add port</button></div>
+        <div class="help">Renaming a port hides the logs that were saved under the old name (they are not deleted).</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="chead">Keeping logs</div>
+      <div class="pad grid">
+        <div class="fld"><label for="sRet">Keep a log after it was downloaded (days)</label><input id="sRet" type="number" min="1" max="3650" inputmode="numeric"><div class="help">The day's log is deleted automatically this many days after its first download.</div></div>
+        <div class="fld"><label for="sPurge">Delete logs never downloaded after (days)</label><input id="sPurge" type="number" min="0" max="3650" inputmode="numeric"><div class="help">0 = never. Otherwise logs older than this many days are deleted even if nobody downloaded them.</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="chead">Menus and fields</div>
+      <div class="pad">
+        <div id="tabList"></div>
+        <button id="addTab" class="btn add">＋ Add menu</button>
+        <div class="help">Removing or renaming a field never deletes saved data – it just stops being shown and exported.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="chead">Codes</div>
+      <div class="pad grid">
+        <div class="fld"><label for="sNewDl">New download code</label><input id="sNewDl" type="password" autocomplete="new-password" placeholder="Leave empty to keep"></div>
+        <div class="fld"><label for="sNewAd">New admin code</label><input id="sNewAd" type="password" autocomplete="new-password" placeholder="Leave empty to keep"></div>
+        <div class="fld"><label for="sNewAd2">Repeat new admin code</label><input id="sNewAd2" type="password" autocomplete="new-password"></div>
+      </div>
+      <div class="pad help" style="padding-top:0">Codes must be at least 4 characters. They are stored as a one-way hash.</div>
+    </section>
+
+    <section class="card">
+      <div class="chead">Delete a log</div>
+      <div class="pad">
+        <div class="row">
+          <div class="fld" style="flex:0 1 200px"><label for="clrDate">Date</label><input id="clrDate" type="date"></div>
+          <div class="fld" style="flex:0 1 200px"><label for="clrPort">Port</label><select id="clrPort"></select></div>
+          <button id="clrGo" class="btn del" style="align-self:flex-end">Delete this log</button>
+        </div>
+        <div class="help">Deletes every entry of that date and port from the database. This cannot be undone.</div>
+      </div>
+    </section>
+
+    <div class="row" style="margin-bottom:14px">
+      <button id="resetDefaults" class="btn">Restore default settings (not saved until you press Save)</button>
+      <button id="changeUrl" class="btn">Worker address…</button>
+    </div>
+
+    <div class="savebar">
+      <span id="saveMsg" class="msg">No unsaved changes.</span>
+      <button id="saveAll" class="btn gold">Save settings</button>
+    </div>
+  </div>
 </main>
 
 <script>
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
-const LS_KEY = 'norrona_isps_api_url';
+const LS_URL = 'norrona_isps_api_url', LS_CFG = 'norrona_isps_cfg', SS_ADMIN = 'norrona_isps_admin';
+const DEFAULT_API = 'https://norrona-isps.benjaminfridlund121.workers.dev';
+const DEFAULT_FAVICON = 'https://www.smyrilline.com/wp-content/themes/lunnar-smyrilline/images/logo.svg';
+const FALLBACK_ICON = 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#0a2342'/><circle cx='32' cy='32' r='23' fill='none' stroke='#e9b949' stroke-width='4'/><text x='32' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='28' text-anchor='middle' fill='#fff'>N</text></svg>");
 
-const TITLES = {staff:'SMYRIL LINE STAFF', visitors:'VISITOR LIST', on:'CREW SIGN ON', off:'CREW SIGN OFF'};
-const SHEETS = {staff:'Smyril Line staff', visitors:'Visitor list', on:'Crew sign on', off:'Crew sign off'};
-const FIELDS = {
-  staff:[['name','NAME'],['signOn','SIGN ON (ACTUAL TIME)'],['signOff','SIGN OFF (ACTUAL TIME)']],
-  visitors:[['name','VISITOR NAME'],['company','COMPANY'],['crew','CREW MEMBER TO VISIT'],['department','DEPARTMENT'],['card','VISITOR CARD NO.'],['signOn','SIGN ON TIME'],['signOff','SIGN OFF TIME']],
-  on:[['crewNo','Crew-No.'],['name','CrewName'],['rank','Rank'],['fireCard','FireCard'],['signOn','SIGN ON (ACTUAL TIME)']],
-  off:[['crewNo','Crew-No.'],['name','CrewName'],['rank','Rank'],['fireCard','FireCard'],['signOff','SIGN OFF (ACTUAL TIME)']],
-};
-const HELP = {
-  staff:'Staff are added by uploading a list. Click an empty time box to insert the actual time (24-hour).',
-  visitors:'Fill in everything by hand. ＋ adds a line below, − removes the line.',
-  on:'Upload the crew list, or add extra crew below. Click an empty time box to insert the actual time.',
-  off:'Upload the crew list, or add extra crew below. Click an empty time box to insert the actual time.',
+const DEFAULT_CONFIG = {
+  title:'WELCOME ABOARD NORRØNA', subtitle:'ISPS',
+  ports:['Torshavn','Hirtshals','Seyðisfjörður'],
+  daysAhead:30, retentionDays:7, purgeUndownloadedDays:0, pollSeconds:5,
+  favicon:DEFAULT_FAVICON, theme:{bg:'#0a2342', accent:'#e9b949'},
+  tabs:[
+    {id:'staff',name:'Smyril Line staff',upload:true,add:'none',fields:[
+      {key:'name',label:'NAME',type:'text'},{key:'signOn',label:'SIGN ON (ACTUAL TIME)',type:'time'},{key:'signOff',label:'SIGN OFF (ACTUAL TIME)',type:'time'}]},
+    {id:'visitors',name:'Visitor list',upload:false,add:'inline',fields:[
+      {key:'name',label:'VISITOR NAME',type:'text'},{key:'company',label:'COMPANY',type:'text'},{key:'crew',label:'CREW MEMBER TO VISIT',type:'text'},
+      {key:'department',label:'DEPARTMENT',type:'text'},{key:'card',label:'VISITOR CARD NO.',type:'number'},{key:'signOn',label:'SIGN ON TIME',type:'time'},{key:'signOff',label:'SIGN OFF TIME',type:'time'}]},
+    {id:'on',name:'Crew sign on',upload:true,add:'bottom',fields:[
+      {key:'crewNo',label:'Crew-No.',type:'text'},{key:'name',label:'CrewName',type:'text'},{key:'rank',label:'Rank',type:'text'},{key:'fireCard',label:'FireCard',type:'text'},{key:'signOn',label:'SIGN ON (ACTUAL TIME)',type:'time'}]},
+    {id:'off',name:'Crew sign off',upload:true,add:'bottom',fields:[
+      {key:'crewNo',label:'Crew-No.',type:'text'},{key:'name',label:'CrewName',type:'text'},{key:'rank',label:'Rank',type:'text'},{key:'fireCard',label:'FireCard',type:'text'},{key:'signOff',label:'SIGN OFF (ACTUAL TIME)',type:'time'}]},
+  ],
 };
 
+const clone = o => JSON.parse(JSON.stringify(o));
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+const rid = p => p + Math.random().toString(36).slice(2, 7).replace(/[^a-z0-9]/g, 'x');
 const fmtDate = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
 const nowTime = () => new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', hour12:false});
-const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-const dateEl = $('#date'), portEl = $('#port');
-dateEl.value = fmtDate(new Date());
-const maxD = new Date(); maxD.setDate(maxD.getDate() + 30);
-dateEl.max = fmtDate(maxD);
-
-let tab = 'staff';
-let rows = {staff:[], visitors:[], on:[], off:[]};
-let snapshot = '';
-const pending = new Map();
-let flushTimer = null, flushing = false, failures = 0, pollTimer = null;
-
-/* ---------- connection settings ---------- */
-function normalizeUrl(v) {
-  v = (v || '').trim().replace(/\/+$/, '').replace(/\/api$/i, '');
-  if (!v) return '';
-  if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
-  return v;
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e[k] = v; else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) e.append(kid);
+  return e;
 }
+
+/* ============================ config + theme ============================ */
+let CFG = clone(DEFAULT_CONFIG), cfgRev = 0;
+try { const c = JSON.parse(localStorage.getItem(LS_CFG) || 'null'); if (c && c.cfg && c.cfg.tabs) { CFG = c.cfg; cfgRev = c.rev || 0; } } catch {}
+
+const hex2rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgb2hex = (r, g, b) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const mix = (a, b, t) => { const A = hex2rgb(a), B = hex2rgb(b); return rgb2hex(A[0] + (B[0]-A[0])*t, A[1] + (B[1]-A[1])*t, A[2] + (B[2]-A[2])*t); };
+const lum = h => { const [r, g, b] = hex2rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126*r + .7152*g + .0722*b; };
+function applyTheme(t) {
+  const s = document.documentElement.style, bg = t.bg, ac = t.accent;
+  s.setProperty('--bg', bg); s.setProperty('--bg2', mix(bg, '#000000', .32));
+  s.setProperty('--panel', mix(bg, '#ffffff', .1)); s.setProperty('--panel2', mix(bg, '#000000', .16));
+  s.setProperty('--line', mix(bg, '#ffffff', .26));
+  s.setProperty('--accent', ac); s.setProperty('--accent-ink', lum(ac) > .45 ? '#14181f' : '#ffffff');
+  $('#themeColor').setAttribute('content', bg);
+}
+let favToken = 0;
+function applyFavicon(src) {
+  const token = ++favToken; // ignore answers from older icon requests
+  const set = href => { if (token !== favToken) return; $('#favicon').removeAttribute('type'); $('#favicon').href = href; $('#touchIcon').href = href; };
+  const img = new Image();
+  img.onload = () => set(src || DEFAULT_FAVICON);
+  img.onerror = () => set(FALLBACK_ICON);
+  img.src = src || DEFAULT_FAVICON;
+}
+
+/* ============================ connection ============================ */
+function normalizeUrl(v) { v = (v || '').trim().replace(/\/+$/, '').replace(/\/api$/i, ''); if (!v) return ''; return /^https?:\/\//i.test(v) ? v : 'https://' + v; }
 function getBase() {
-  const saved = localStorage.getItem(LS_KEY);
+  const saved = localStorage.getItem(LS_URL);
   if (saved) return normalizeUrl(saved);
-  // Hosted together with the API on Cloudflare -> same origin; on GitHub Pages we need an address
+  if (DEFAULT_API) return DEFAULT_API;
   return /github\.io$/i.test(location.hostname) || location.protocol === 'file:' ? null : '';
 }
 function showBanner(text) {
   $('#banner').classList.remove('hidden');
   if (text) $('#bannerText').textContent = text;
-  $('#apiUrl').value = localStorage.getItem(LS_KEY) || '';
+  $('#apiUrl').value = localStorage.getItem(LS_URL) || '';
 }
-$('#settings').onclick = () => showBanner('Paste the address of your Cloudflare Worker.');
 $('#saveUrl').onclick = () => {
   const v = normalizeUrl($('#apiUrl').value);
   if (!v) { alert('Please paste the Worker address first.'); return; }
-  localStorage.setItem(LS_KEY, v);
+  localStorage.setItem(LS_URL, v);
   $('#banner').classList.add('hidden');
   failures = 0; snapshot = '';
-  load(true);
+  route();
 };
-
-/* ---------- status ---------- */
 function setOnline(ok, why) {
   $('#pill').classList.toggle('online', ok);
   $('#pillText').textContent = ok ? 'Online' : 'Offline';
@@ -223,7 +407,7 @@ function say(msg, err) { const s = $('#status'); s.textContent = msg; s.classLis
 async function api(path, opts = {}) {
   const base = getBase();
   if (base === null) { setOnline(false, 'No Worker address set'); showBanner(); throw new Error('Worker address is not set'); }
-  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 10000);
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 12000);
   let res;
   try {
     res = await fetch(base + '/api/' + path, {...opts, signal: ctrl.signal, cache: 'no-store', headers: opts.body ? {'Content-Type':'application/json'} : undefined});
@@ -232,7 +416,7 @@ async function api(path, opts = {}) {
     throw new Error(e.name === 'AbortError' ? 'The server did not answer in time' : 'Cannot reach the server – check the Worker address');
   } finally { clearTimeout(timer); }
   let body = null;
-  try { body = await res.json(); } catch { /* not JSON */ }
+  try { body = await res.json(); } catch {}
   if (!body) {
     setOnline(false, 'The address is not the ISPS Worker');
     showBanner('This address does not answer like the ISPS Worker. Check the address and try again.');
@@ -246,12 +430,54 @@ async function api(path, opts = {}) {
   return body;
 }
 
-/* ---------- load / poll ---------- */
+/* ============================ log view ============================ */
+const dateEl = $('#date'), portEl = $('#port');
+dateEl.value = fmtDate(new Date());
+let tab = null, rows = {}, snapshot = '';
+const pending = new Map();
+let flushTimer = null, flushing = false, failures = 0, pollTimer = null;
+
+const tabCfg = id => CFG.tabs.find(t => t.id === id) || CFG.tabs[0];
+const hasTime = T => T.fields.some(f => f.type === 'time');
+
+function applyConfig(cfg, rev) {
+  CFG = cfg; if (rev !== undefined) cfgRev = rev;
+  try { localStorage.setItem(LS_CFG, JSON.stringify({cfg, rev: cfgRev})); } catch {}
+  applyTheme(cfg.theme);
+  document.title = cfg.title + (cfg.subtitle ? ' · ' + cfg.subtitle : '');
+  const h1 = $('#h1'); h1.replaceChildren();
+  const words = cfg.title.trim().split(/\s+/), last = words.pop();
+  if (words.length) h1.append(words.join(' ') + ' ');
+  h1.append(el('b', {text: last}));
+  $('#sub').textContent = cfg.subtitle; $('#sub').classList.toggle('hidden', !cfg.subtitle);
+  const keepPort = portEl.value;
+  portEl.replaceChildren(...cfg.ports.map(p => el('option', {value: p, text: p})));
+  portEl.value = cfg.ports.includes(keepPort) ? keepPort : cfg.ports[0];
+  const max = new Date(); max.setDate(max.getDate() + cfg.daysAhead); dateEl.max = fmtDate(max);
+  if (dateEl.value > dateEl.max) dateEl.value = fmtDate(new Date());
+  $('#dateNote').textContent = (cfg.daysAhead > 0 ? 'Entries can be made up to ' + cfg.daysAhead + ' days ahead. ' : 'Entries can only be made for today and earlier. ') + 'Each date and port has its own log, shared live between all devices.';
+  if (!cfg.tabs.some(t => t.id === tab)) tab = cfg.tabs[0].id;
+  const nav = $('#tabs'); nav.replaceChildren(...cfg.tabs.map(t => el('button', {class: 'tab' + (t.id === tab ? ' active' : ''), type: 'button', text: t.name, onclick: () => { tab = t.id; applyTabClasses(); render(); }})));
+  applyFavicon(cfg.favicon);
+}
+function applyTabClasses() {
+  document.querySelectorAll('#tabs .tab').forEach((b, i) => b.classList.toggle('active', CFG.tabs[i].id === tab));
+  const a = document.querySelector('#tabs .tab.active'); if (a && a.scrollIntoView) a.scrollIntoView({block: 'nearest', inline: 'center'});
+}
+
+async function loadConfig() {
+  const c = await api('config');
+  applyConfig(c.config, c.rev);
+  snapshot = '';
+  return c;
+}
+
 const isEditing = () => { const a = document.activeElement; return a && a.tagName === 'INPUT' && a.closest('#body'); };
 function group(list) {
-  const g = {staff:[], visitors:[], on:[], off:[]};
-  for (const r of list) if (g[r.tab]) g[r.tab].push({id:r.id, position:r.position, data:r.data});
-  if (!g.visitors.length) g.visitors.push({id:uuid(), position:1, data:{}, virtual:true});
+  const g = {};
+  for (const t of CFG.tabs) g[t.id] = [];
+  for (const r of list) if (g[r.tab]) g[r.tab].push({id: r.id, position: r.position, data: r.data});
+  for (const t of CFG.tabs) if (t.add === 'inline' && !g[t.id].length) g[t.id].push({id: uuid(), position: 1, data: {}, virtual: true});
   return g;
 }
 async function load(force) {
@@ -260,143 +486,132 @@ async function load(force) {
   try {
     const d = await api('log?date=' + encodeURIComponent(dateEl.value) + '&port=' + encodeURIComponent(portEl.value));
     failures = 0;
+    if (typeof d.rev === 'number' && d.rev !== cfgRev) { await loadConfig(); return load(true); }
     if (key !== dateEl.value + '|' + portEl.value) return;
     if (!force && (pending.size || flushing || isEditing())) return;
     const snap = JSON.stringify(d.rows);
     if (!force && snap === snapshot) { say('Up to date · ' + new Date().toLocaleTimeString('en-GB')); return; }
-    snapshot = snap;
-    rows = group(d.rows);
-    render();
+    snapshot = snap; rows = group(d.rows); render();
     say('Synchronised · ' + new Date().toLocaleTimeString('en-GB'));
-  } catch (e) {
-    failures++;
-    say(e.message, true);
-  }
+  } catch (e) { failures++; say(e.message, true); }
 }
 function schedulePoll() {
   clearTimeout(pollTimer);
-  const wait = failures ? Math.min(5000 * (failures + 1), 30000) : 5000;
-  pollTimer = setTimeout(async () => { await load(false); schedulePoll(); }, wait);
+  const wait = failures ? Math.min(5000 * (failures + 1), 30000) : Math.max(2, CFG.pollSeconds) * 1000;
+  pollTimer = setTimeout(async () => { if (!isSettings()) await load(false); schedulePoll(); }, wait);
 }
 
-/* ---------- save ---------- */
-function queue(row, fields) {
-  const p = pending.get(row.id) || {date:dateEl.value, port:portEl.value, tab, position:row.position, fields:{}};
-  Object.assign(p.fields, fields);
-  pending.set(row.id, p);
-  row.virtual = false;
-  clearTimeout(flushTimer);
-  flushTimer = setTimeout(flush, 600);
+/* ---- saving ---- */
+function queue(row, T, fields) {
+  const p = pending.get(row.id) || {date: dateEl.value, port: portEl.value, tab: T.id, position: row.position, fields: {}};
+  Object.assign(p.fields, fields); pending.set(row.id, p); row.virtual = false;
+  clearTimeout(flushTimer); flushTimer = setTimeout(flush, 600);
 }
 async function flush() {
   if (flushing) return;
-  clearTimeout(flushTimer);
-  flushing = true;
+  clearTimeout(flushTimer); flushing = true;
   try {
     for (const [id, p] of [...pending]) {
       const sent = {...p.fields};
-      await api('row', {method:'POST', body:JSON.stringify({date:p.date, port:p.port, tab:p.tab, id, position:p.position, fields:sent})});
+      await api('row', {method:'POST', body: JSON.stringify({date: p.date, port: p.port, tab: p.tab, id, position: p.position, fields: sent})});
       const cur = pending.get(id);
-      if (cur) {
-        for (const f of Object.keys(sent)) if (cur.fields[f] === sent[f]) delete cur.fields[f];
-        if (!Object.keys(cur.fields).length) pending.delete(id);
-      }
+      if (cur) { for (const f of Object.keys(sent)) if (cur.fields[f] === sent[f]) delete cur.fields[f]; if (!Object.keys(cur.fields).length) pending.delete(id); }
     }
     say('Saved · ' + new Date().toLocaleTimeString('en-GB'));
   } catch (e) {
-    say('Not saved yet – retrying (' + e.message + ')', true);
-    flushTimer = setTimeout(flush, 5000);
+    if (e.status === 400) { pending.clear(); say('Not saved: ' + e.message, true); load(true); }
+    else { say('Not saved yet – retrying (' + e.message + ')', true); flushTimer = setTimeout(flush, 5000); }
   } finally { flushing = false; }
 }
 async function settle() { clearTimeout(flushTimer); for (let i = 0; i < 3 && pending.size; i++) await flush(); }
 
-/* ---------- table ---------- */
-function makeInput(row, f) {
-  const x = document.createElement('input');
-  x.value = row.data[f] || '';
-  x.setAttribute('aria-label', f);
-  if (f === 'signOn' || f === 'signOff') {
-    x.className = 'clock' + (x.value ? ' filled' : '');
-    x.placeholder = 'HH:MM'; x.maxLength = 5; x.autocomplete = 'off';
-    x.addEventListener('focus', () => {
-      if (!x.value) { x.value = nowTime(); x.classList.add('filled'); row.data[f] = x.value; queue(row, {[f]: x.value}); flush(); }
-    });
+/* ---- table ---- */
+function normTime(v) {
+  v = String(v || '').trim(); if (!v) return '';
+  const m = v.match(/^(\d{1,2})[:.\s]?(\d{2})$/); if (!m) return null;
+  const h = +m[1], mi = +m[2]; if (h > 23 || mi > 59) return null;
+  return String(h).padStart(2, '0') + ':' + m[2];
+}
+function makeCell(row, T, f) {
+  const x = el('input', {type: 'text', 'aria-label': f.label, autocomplete: 'off', enterkeyhint: 'next'});
+  x.value = row.data[f.key] || '';
+  if (f.type === 'time') {
+    x.className = 'clock' + (x.value ? ' filled' : ''); x.placeholder = 'Tap for time'; x.inputMode = 'numeric'; x.maxLength = 5;
+    const clr = el('button', {class: 'clr' + (x.value ? '' : ' off'), type: 'button', title: 'Clear time', 'aria-label': 'Clear time', text: '×'});
+    const set = v => { x.value = v; row.data[f.key] = v; x.classList.toggle('filled', !!v); clr.classList.toggle('off', !v); queue(row, T, {[f.key]: v}); flush(); };
+    x.addEventListener('click', () => { if (!x.value) set(nowTime()); });
     x.addEventListener('change', () => {
-      if (x.value && !TIME_RE.test(x.value)) { alert('Use 24-hour time, for example 14:35'); x.value = row.data[f] || ''; return; }
-      x.classList.toggle('filled', !!x.value);
-      row.data[f] = x.value; queue(row, {[f]: x.value}); flush();
+      const n = normTime(x.value);
+      if (n === null) { alert('Use 24-hour time, for example 14:35'); x.value = row.data[f.key] || ''; return; }
+      set(n);
     });
-  } else {
-    if (f === 'card') { x.inputMode = 'numeric'; x.placeholder = 'Card no.'; }
-    if (f === 'name') x.placeholder = 'Name';
-    x.addEventListener('input', () => {
-      if (f === 'card') x.value = x.value.replace(/\D/g, '');
-      row.data[f] = x.value; queue(row, {[f]: x.value});
-    });
-    x.addEventListener('blur', () => { if (pending.size) flush(); });
+    clr.onclick = () => set('');
+    return el('div', {class: 'timecell'}, x, clr);
   }
+  if (f.type === 'number') { x.inputMode = 'numeric'; x.placeholder = f.label; }
+  else x.placeholder = f.label.length > 22 ? f.label.slice(0, 22) + '…' : f.label;
+  x.addEventListener('input', () => {
+    if (f.type === 'number') x.value = x.value.replace(/\D/g, '');
+    row.data[f.key] = x.value; queue(row, T, {[f.key]: x.value});
+  });
+  x.addEventListener('blur', () => { if (pending.size) flush(); });
   return x;
 }
 
 function render() {
-  $('#title').textContent = TITLES[tab];
-  $('#uploadBox').classList.toggle('hidden', tab === 'visitors');
-  $('#addRow').classList.toggle('hidden', !(tab === 'on' || tab === 'off'));
-  $('#help').textContent = HELP[tab];
-  const head = $('#head'), body = $('#body');
-  head.replaceChildren(); body.replaceChildren();
+  const T = tabCfg(tab); tab = T.id;
+  $('#title').textContent = T.name.toUpperCase();
+  $('#uploadBox').classList.toggle('hidden', !T.upload);
+  $('#addRow').classList.toggle('hidden', T.add !== 'bottom');
+  $('#addBtn').textContent = '＋ Add line';
+  const bits = [];
+  if (T.upload) bits.push(T.add === 'none' ? 'Add entries by uploading a list.' : 'Upload a list or add lines by hand.');
+  else if (T.add !== 'none') bits.push('Fill in the details by hand.');
+  if (T.add === 'inline') bits.push('＋ adds a line below, − removes it.'); else if (T.add === 'bottom') bits.push('Use “Add line” for extra entries.');
+  if (hasTime(T)) bits.push('Tap an empty time box to insert the actual time (24-hour).');
+  $('#help').textContent = bits.join(' ');
 
-  const hr = document.createElement('tr');
-  for (const [, label] of FIELDS[tab]) { const th = document.createElement('th'); th.textContent = label; hr.append(th); }
-  const mh = document.createElement('th'); mh.style.textAlign = 'right'; mh.textContent = ''; hr.append(mh);
-  head.append(hr);
+  const head = $('#head'), body = $('#body'); head.replaceChildren(); body.replaceChildren();
+  const hr = el('tr'); for (const f of T.fields) hr.append(el('th', {text: f.label})); hr.append(el('th')); head.append(hr);
 
-  const list = rows[tab];
+  const list = rows[T.id] || (rows[T.id] = []);
   const filled = list.filter(r => Object.values(r.data).some(v => String(v || '').trim())).length;
   $('#count').textContent = filled ? '· ' + filled + (filled === 1 ? ' entry' : ' entries') : '';
 
   if (!list.length) {
-    const tr = document.createElement('tr'), td = document.createElement('td');
-    td.colSpan = FIELDS[tab].length + 1; td.className = 'empty';
-    td.textContent = tab === 'staff' ? 'No staff yet – upload a list to begin.' : 'Nothing here yet – upload a list or add a line.';
-    tr.append(td); body.append(tr);
+    body.append(el('tr', {class: 'msgrow'}, el('td', {class: 'empty', colspan: T.fields.length + 1, text: T.upload ? 'No entries yet – upload a list to begin.' : 'Nothing here yet.'})));
   }
   list.forEach((row, i) => {
-    const tr = document.createElement('tr');
-    for (const [f] of FIELDS[tab]) { const td = document.createElement('td'); td.append(makeInput(row, f)); tr.append(td); }
-    const td = document.createElement('td'); td.className = 'act';
-    if (tab === 'visitors') {
-      const plus = document.createElement('button'); plus.className = 'btn add sq'; plus.textContent = '+'; plus.title = 'Add a line below';
-      plus.onclick = () => addRow(i); td.append(plus);
-    }
-    const minus = document.createElement('button'); minus.className = 'btn del sq'; minus.textContent = '−'; minus.title = 'Remove this line';
-    minus.onclick = () => removeRow(row); td.append(minus);
-    tr.append(td); body.append(tr);
+    const tr = el('tr');
+    for (const f of T.fields) tr.append(el('td', {'data-label': f.label}, makeCell(row, T, f)));
+    const act = el('td', {class: 'act'});
+    if (T.add === 'inline') act.append(el('button', {class: 'btn add sq', type: 'button', title: 'Add a line below', 'aria-label': 'Add a line below', text: '+', onclick: () => addRow(i)}));
+    act.append(el('button', {class: 'btn del sq', type: 'button', title: 'Remove this line', 'aria-label': 'Remove this line', text: '−', onclick: () => removeRow(row)}));
+    tr.append(act); body.append(tr);
   });
 }
-
-$('#addBtn').onclick = () => addRow(rows[tab].length - 1);
+$('#addBtn').onclick = () => addRow((rows[tab] || []).length - 1);
 
 function addRow(after) {
-  const list = rows[tab], prev = list[after], next = list[after + 1];
+  const T = tabCfg(tab), list = rows[T.id], prev = list[after], next = list[after + 1];
   const position = !prev ? 1 : next ? (prev.position + next.position) / 2 : prev.position + 1;
-  const row = {id:uuid(), position, data:{}};
-  list.splice(after + 1, 0, row);
-  queue(row, {}); flush(); render();
+  const row = {id: uuid(), position, data: {}};
+  list.splice(after + 1, 0, row); queue(row, T, {}); flush(); render();
 }
 async function removeRow(row) {
   if (!confirm('Remove this line?')) return;
+  const T = tabCfg(tab);
   pending.delete(row.id);
   if (!row.virtual) {
-    try { await api('row?id=' + encodeURIComponent(row.id), {method:'DELETE'}); }
+    try { await api('row?id=' + encodeURIComponent(row.id), {method: 'DELETE'}); }
     catch (e) { say('Could not remove the line: ' + e.message, true); return; }
   }
-  rows[tab] = rows[tab].filter(r => r !== row);
-  if (tab === 'visitors' && !rows.visitors.length) rows.visitors.push({id:uuid(), position:1, data:{}, virtual:true});
+  rows[T.id] = rows[T.id].filter(r => r !== row);
+  if (T.add === 'inline' && !rows[T.id].length) rows[T.id].push({id: uuid(), position: 1, data: {}, virtual: true});
   snapshot = ''; render(); say('Line removed');
 }
 
-/* ---------- upload (CSV / TXT / XLSX) ---------- */
+/* ---- upload (CSV / TXT / XLSX) ---- */
 function parseDelimited(text) {
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   const d = lines[0]?.includes(';') ? ';' : lines[0]?.includes('\t') ? '\t' : ',';
@@ -411,14 +626,14 @@ async function readXlsx(buf) {
   const entries = {};
   for (let i = 0; i < n; i++) {
     const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
-    const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const nl = dv.getUint16(p + 28, true), el2 = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
     entries[new TextDecoder().decode(u8.slice(p + 46, p + 46 + nl))] = {method, csize, off};
-    p += 46 + nl + el + cl;
+    p += 46 + nl + el2 + cl;
   }
   const get = async name => {
     const e = entries[name]; if (!e) return null;
-    const nl = dv.getUint16(e.off + 26, true), el = dv.getUint16(e.off + 28, true);
-    const data = u8.slice(e.off + 30 + nl + el, e.off + 30 + nl + el + e.csize);
+    const nl = dv.getUint16(e.off + 26, true), el2 = dv.getUint16(e.off + 28, true);
+    const data = u8.slice(e.off + 30 + nl + el2, e.off + 30 + nl + el2 + e.csize);
     if (e.method === 0) return new TextDecoder().decode(data);
     if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot read .xlsx – save the list as CSV instead');
     const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
@@ -442,38 +657,40 @@ async function readXlsx(buf) {
   }
   return out;
 }
-function toEntries(data) {
+const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function toEntries(data, T) {
   if (!data.length) return [];
-  const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const df = T.fields.filter(f => f.type !== 'time');
+  if (!df.length) throw new Error('This menu has no fields that can be filled from a list');
   const head = data[0].map(norm);
-  const nameCol = head.findIndex(h => ['name','navn','crewname','fullname','employee'].includes(h));
-  const hasHeader = nameCol >= 0;
-  const body = (hasHeader ? data.slice(1) : data).filter(r => r.some(v => String(v || '').trim()));
-  const idx = names => head.findIndex(h => names.includes(h));
+  const nameField = df.find(f => /name|navn/i.test(f.key + ' ' + f.label));
+  const NAMES = ['name', 'navn', 'fullname', 'employee', 'crewname', 'visitorname'];
+  const colFor = f => head.findIndex(h => h && (h === norm(f.key) || h === norm(f.label) || h === norm(f.label.replace(/\(.*?\)/g, '')) || (f === nameField && NAMES.includes(h))));
+  const map = df.map(colFor);
+  const hasHeader = map.some(i => i >= 0);
+  const body = (hasHeader ? data.slice(1) : data).filter(r => r.some(v => String(v ?? '').trim()));
   return body.map(r => {
-    if (tab === 'staff') return {name:String(r[hasHeader ? nameCol : 0] ?? '').trim()};
-    if (hasHeader) {
-      const g = names => { const i = idx(names); return i >= 0 ? String(r[i] ?? '').trim() : ''; };
-      return {crewNo:g(['crewno','crewnumber']), name:String(r[nameCol] ?? '').trim(), rank:g(['rank']), fireCard:g(['firecard','firecardno'])};
-    }
-    return r.length >= 4 ? {crewNo:String(r[0]), name:String(r[1]), rank:String(r[2]), fireCard:String(r[3])} : {name:String(r[0] ?? '')};
-  }).filter(e => e.name || e.crewNo);
+    const o = {};
+    df.forEach((f, i) => { const c = hasHeader ? map[i] : i; if (c >= 0 && r[c] != null) o[f.key] = String(r[c]).trim(); });
+    return o;
+  }).filter(o => Object.values(o).some(v => v));
 }
 $('#upload').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
+  const T = tabCfg(tab);
   try {
     const data = /\.xlsx$/i.test(file.name) ? await readXlsx(await file.arrayBuffer()) : parseDelimited(await file.text());
-    const list = toEntries(data);
-    if (!list.length) throw new Error('No names found in the file');
+    const list = toEntries(data, T);
+    if (!list.length) throw new Error('No entries found in the file');
     await settle();
-    await api('rows', {method:'POST', body:JSON.stringify({date:dateEl.value, port:portEl.value, tab, rows:list})});
+    await api('rows', {method: 'POST', body: JSON.stringify({date: dateEl.value, port: portEl.value, tab: T.id, rows: list})});
     await load(true);
     say(list.length + ' entries imported');
   } catch (err) { alert('Import failed: ' + err.message); }
   finally { e.target.value = ''; }
 };
 
-/* ---------- Excel export (real .xlsx, no external libraries) ---------- */
+/* ---- Excel export (real .xlsx, no external libraries) ---- */
 const crcTable = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcTable[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
 function zipStore(files) {
@@ -493,7 +710,7 @@ function zipStore(files) {
   const cd = central.reduce((s, c) => s + c.length, 0);
   const end = new DataView(new ArrayBuffer(22));
   end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cd, true); end.setUint32(16, offset, true);
-  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 const xe = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 function sheetXml(aoa, widths) {
@@ -504,7 +721,7 @@ function sheetXml(aoa, widths) {
     aoa.map((r, ri) => `<row r="${ri + 1}">${cells(r, ri)}</row>`).join('') + '</sheetData></worksheet>';
 }
 function buildXlsx(sheets) {
-  const enc = new TextEncoder(), f = (name, text) => ({name, data:enc.encode(text)}), H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const enc = new TextEncoder(), f = (name, text) => ({name, data: enc.encode(text)}), H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   return zipStore([
     f('[Content_Types].xml', H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>'),
     f('_rels/.rels', H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'),
@@ -514,47 +731,234 @@ function buildXlsx(sheets) {
     ...sheets.map((s, i) => f(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s.aoa, s.widths))),
   ]);
 }
-
+function sheetName(name, used) {
+  let n = String(name).replace(/[\[\]:*?\/\\]/g, ' ').trim().slice(0, 31) || 'Sheet';
+  let base = n, k = 2; while (used.has(n.toLowerCase())) { n = base.slice(0, 28) + ' ' + k++; }
+  used.add(n.toLowerCase()); return n;
+}
 $('#download').onclick = async () => {
   const code = prompt('Enter the download code:');
   if (code === null) return;
   try {
     await settle();
-    const log = await api('export', {method:'POST', body:JSON.stringify({date:dateEl.value, port:portEl.value, code})});
-    const sheets = Object.keys(SHEETS).map(t => {
-      const cols = FIELDS[t];
-      const data = log.rows.filter(r => r.tab === t && Object.values(r.data).some(v => String(v ?? '').trim())).map(r => cols.map(([f]) => r.data[f] || ''));
-      return {name:SHEETS[t], widths:cols.map(() => 24), aoa:[['Date', dateEl.value, 'Port', portEl.value], [], cols.map(c => c[1]), ...data]};
+    const log = await api('export', {method: 'POST', body: JSON.stringify({date: dateEl.value, port: portEl.value, code})});
+    const used = new Set();
+    const sheets = CFG.tabs.map(T => {
+      const data = log.rows.filter(r => r.tab === T.id && Object.values(r.data).some(v => String(v ?? '').trim())).map(r => T.fields.map(f => r.data[f.key] || ''));
+      return {name: sheetName(T.name, used), widths: T.fields.map(() => 24), aoa: [['Date', dateEl.value, 'Port', portEl.value], [], T.fields.map(f => f.label), ...data]};
     });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(buildXlsx(sheets));
     a.download = 'Norrona_ISPS_' + dateEl.value + '_' + portEl.value.replace(/[^a-zA-Z0-9]/g, '_') + '.xlsx';
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    say('Log downloaded – it will be deleted 7 days after the first download');
+    say('Log downloaded – it will be deleted ' + CFG.retentionDays + ' day' + (CFG.retentionDays === 1 ? '' : 's') + ' after the first download');
   } catch (err) { alert(err.status === 403 ? 'Incorrect code.' : 'Download failed: ' + err.message); }
 };
 
-/* ---------- navigation ---------- */
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
-  tab = b.dataset.tab;
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
-  render();
-});
 async function changeTarget() {
-  if (dateEl.value > dateEl.max) { alert('You can only select up to 30 days ahead.'); dateEl.value = fmtDate(new Date()); }
   if (!dateEl.value) dateEl.value = fmtDate(new Date());
+  if (dateEl.value > dateEl.max) { alert('You can only select up to ' + CFG.daysAhead + ' days ahead.'); dateEl.value = fmtDate(new Date()); }
   await settle(); snapshot = ''; await load(true);
 }
 dateEl.addEventListener('change', changeTarget);
 portEl.addEventListener('change', changeTarget);
 window.addEventListener('online', () => { failures = 0; load(true); });
-window.addEventListener('beforeunload', e => { if (pending.size) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (pending.size || (isSettings() && dirty)) { e.preventDefault(); e.returnValue = ''; } });
 
+/* ============================ settings page ============================ */
+let adminCode = sessionStorage.getItem(SS_ADMIN) || '';
+let draft = null, dirty = false;
+const openTabs = new Set();
+
+function markDirty() { dirty = true; const m = $('#saveMsg'); m.textContent = 'Unsaved changes'; m.className = 'msg err'; }
+function bindVal(id, get, set) { const e = $(id); e.value = get(); e.oninput = () => { set(e.value); markDirty(); }; }
+
+function renderGeneral() {
+  bindVal('#sTitle', () => draft.title, v => draft.title = v);
+  bindVal('#sSub', () => draft.subtitle, v => draft.subtitle = v);
+  bindVal('#sDays', () => draft.daysAhead, v => draft.daysAhead = v === '' ? '' : Number(v));
+  bindVal('#sPoll', () => draft.pollSeconds, v => draft.pollSeconds = v === '' ? '' : Number(v));
+  bindVal('#sBg', () => draft.theme.bg, v => draft.theme.bg = v);
+  bindVal('#sAccent', () => draft.theme.accent, v => draft.theme.accent = v);
+  bindVal('#sRet', () => draft.retentionDays, v => draft.retentionDays = v === '' ? '' : Number(v));
+  bindVal('#sPurge', () => draft.purgeUndownloadedDays, v => draft.purgeUndownloadedDays = v === '' ? '' : Number(v));
+  const fav = $('#sFav'); fav.value = draft.favicon.startsWith('data:') ? '(uploaded image)' : draft.favicon;
+  fav.readOnly = draft.favicon.startsWith('data:');
+  $('#favPrev').src = draft.favicon;
+  $('#favPrev').onerror = () => { $('#favPrev').src = FALLBACK_ICON; };
+  fav.oninput = () => { draft.favicon = fav.value.trim(); $('#favPrev').src = draft.favicon || DEFAULT_FAVICON; markDirty(); };
+  fav.onfocus = () => { if (fav.readOnly) { fav.readOnly = false; fav.value = ''; } };
+  $('#sNewDl').value = $('#sNewAd').value = $('#sNewAd2').value = '';
+}
+$('#sFavFile').onchange = e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  if (file.size > 150 * 1024) { alert('The file is too large. Use an image under 150 KB.'); return; }
+  const rd = new FileReader();
+  rd.onload = () => { draft.favicon = String(rd.result); renderGeneral(); markDirty(); };
+  rd.readAsDataURL(file);
+};
+$('#favReset').onclick = () => { draft.favicon = DEFAULT_FAVICON; renderGeneral(); markDirty(); };
+
+function move(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return false; [arr[i], arr[j]] = [arr[j], arr[i]]; return true; }
+
+function renderPorts() {
+  const box = $('#portList'); box.replaceChildren();
+  draft.ports.forEach((p, i) => {
+    const inp = el('input', {class: 'inp', maxlength: 40, 'aria-label': 'Port name'}); inp.value = p;
+    inp.oninput = () => { draft.ports[i] = inp.value; markDirty(); };
+    box.append(el('div', {class: 'item'}, inp,
+      el('button', {class: 'btn sm', type: 'button', title: 'Move up', text: '↑', disabled: i === 0, onclick: () => { move(draft.ports, i, -1); renderPorts(); markDirty(); }}),
+      el('button', {class: 'btn sm', type: 'button', title: 'Move down', text: '↓', disabled: i === draft.ports.length - 1, onclick: () => { move(draft.ports, i, 1); renderPorts(); markDirty(); }}),
+      el('button', {class: 'btn del sm', type: 'button', title: 'Remove port', text: '✕', disabled: draft.ports.length === 1, onclick: () => { draft.ports.splice(i, 1); renderPorts(); markDirty(); }})));
+  });
+  $('#addPort').disabled = draft.ports.length >= 12;
+}
+$('#addPort').onclick = () => { draft.ports.push(''); renderPorts(); markDirty(); const ins = $('#portList').querySelectorAll('input'); ins[ins.length - 1].focus(); };
+
+function renderTabs() {
+  const box = $('#tabList'); box.replaceChildren();
+  draft.tabs.forEach((T, ti) => {
+    const d = el('details', {class: 'tabcard'});
+    if (openTabs.has(T.id)) d.open = true;
+    d.addEventListener('toggle', () => { d.open ? openTabs.add(T.id) : openTabs.delete(T.id); });
+    d.append(el('summary', {}, el('span', {text: (T.name || '(no name)') + '  ·  ' + T.fields.length + ' field' + (T.fields.length === 1 ? '' : 's')})));
+
+    const body = el('div', {class: 'body'});
+    const nameIn = el('input', {class: 'inp', maxlength: 40}); nameIn.value = T.name;
+    nameIn.oninput = () => { T.name = nameIn.value; d.querySelector('summary span').textContent = (T.name || '(no name)') + '  ·  ' + T.fields.length + ' field' + (T.fields.length === 1 ? '' : 's'); markDirty(); };
+    const tools = el('div', {class: 'acts'},
+      el('button', {class: 'btn sm', type: 'button', title: 'Move menu left', text: '↑', disabled: ti === 0, onclick: () => { move(draft.tabs, ti, -1); renderTabs(); markDirty(); }}),
+      el('button', {class: 'btn sm', type: 'button', title: 'Move menu right', text: '↓', disabled: ti === draft.tabs.length - 1, onclick: () => { move(draft.tabs, ti, 1); renderTabs(); markDirty(); }}),
+      el('button', {class: 'btn del sm', type: 'button', title: 'Remove menu', text: '✕ Remove menu', disabled: draft.tabs.length === 1, onclick: () => {
+        if (!confirm('Remove the menu “' + T.name + '”? Saved entries stay in the database but will no longer be shown.')) return;
+        draft.tabs.splice(ti, 1); renderTabs(); markDirty(); }}));
+    body.append(el('div', {style: 'margin:14px 0'}, el('div', {class: 'lbl', text: 'Menu name'}), el('div', {class: 'row'}, el('div', {style: 'flex:1 1 220px'}, nameIn), tools)));
+
+    const up = el('input', {type: 'checkbox'}); up.checked = T.upload; up.onchange = () => { T.upload = up.checked; markDirty(); };
+    const addSel = el('select', {}, el('option', {value: 'none', text: 'Not allowed'}), el('option', {value: 'bottom', text: 'Button “Add line” below'}), el('option', {value: 'inline', text: '＋ button on every line'}));
+    addSel.value = T.add; addSel.onchange = () => { T.add = addSel.value; markDirty(); };
+    body.append(el('div', {class: 'grid', style: 'margin-bottom:16px'},
+      el('label', {class: 'check'}, up, 'Allow uploading a list (Excel / CSV)'),
+      el('div', {class: 'fld'}, el('label', {text: 'Adding lines by hand'}), addSel)));
+
+    body.append(el('div', {class: 'lbl', text: 'Fields (columns)'}));
+    T.fields.forEach((f, fi) => {
+      const lab = el('input', {class: 'inp', maxlength: 60, placeholder: 'Field name', 'aria-label': 'Field name'}); lab.value = f.label;
+      lab.oninput = () => { f.label = lab.value; markDirty(); };
+      const type = el('select', {'aria-label': 'Field type'}, el('option', {value: 'text', text: 'Text'}), el('option', {value: 'number', text: 'Number (digits)'}), el('option', {value: 'time', text: 'Time (tap = now)'}));
+      type.value = f.type; type.onchange = () => { f.type = type.value; markDirty(); };
+      body.append(el('div', {class: 'fieldrow'}, lab, type, el('div', {class: 'acts'},
+        el('button', {class: 'btn sm', type: 'button', title: 'Move up', text: '↑', disabled: fi === 0, onclick: () => { move(T.fields, fi, -1); renderTabs(); markDirty(); }}),
+        el('button', {class: 'btn sm', type: 'button', title: 'Move down', text: '↓', disabled: fi === T.fields.length - 1, onclick: () => { move(T.fields, fi, 1); renderTabs(); markDirty(); }}),
+        el('button', {class: 'btn del sm', type: 'button', title: 'Remove field', text: '✕', disabled: T.fields.length === 1, onclick: () => {
+          if (!confirm('Remove the field “' + f.label + '”? Data already entered stays in the database but is no longer shown or exported.')) return;
+          T.fields.splice(fi, 1); renderTabs(); markDirty(); }}))));
+    });
+    body.append(el('button', {class: 'btn add sm', type: 'button', text: '＋ Add field', disabled: T.fields.length >= 14, onclick: () => {
+      T.fields.push({key: rid('f'), label: 'New field', type: 'text'}); openTabs.add(T.id); renderTabs(); markDirty(); }}));
+    d.append(body); box.append(d);
+  });
+  $('#addTab').disabled = draft.tabs.length >= 8;
+}
+$('#addTab').onclick = () => {
+  const id = rid('t'); openTabs.add(id);
+  draft.tabs.push({id, name: 'New menu', upload: false, add: 'bottom', fields: [{key: rid('f'), label: 'NAME', type: 'text'}, {key: rid('f'), label: 'TIME', type: 'time'}]});
+  renderTabs(); markDirty();
+};
+
+function renderClear() {
+  const sel = $('#clrPort'); sel.replaceChildren(...CFG.ports.map(p => el('option', {value: p, text: p})));
+  $('#clrDate').value = fmtDate(new Date());
+}
+function renderAdmin() { renderGeneral(); renderPorts(); renderTabs(); renderClear(); }
+
+function showLogin(msg) {
+  $('#adminLogin').classList.remove('hidden'); $('#adminPanel').classList.add('hidden');
+  $('#loginMsg').textContent = msg || ''; $('#adminCode').value = ''; setTimeout(() => $('#adminCode').focus(), 50);
+}
+async function adminLogin(code) {
+  const r = await api('admin/verify', {method: 'POST', body: JSON.stringify({code})});
+  adminCode = code; sessionStorage.setItem(SS_ADMIN, code);
+  $('#adminLogin').classList.add('hidden'); $('#adminPanel').classList.remove('hidden');
+  await loadConfig();
+  draft = clone(CFG); dirty = false; $('#saveMsg').textContent = 'No unsaved changes.'; $('#saveMsg').className = 'msg';
+  showDefaultWarn(r.defaultCodes);
+  renderAdmin();
+}
+function showDefaultWarn(d) {
+  const w = $('#defaultWarn'); const parts = [];
+  if (d?.admin) parts.push('admin code');
+  if (d?.download) parts.push('download code');
+  w.classList.toggle('hidden', !parts.length);
+  w.textContent = parts.length ? 'You are still using the default ' + parts.join(' and ') + '. Change ' + (parts.length > 1 ? 'them' : 'it') + ' under “Codes” below.' : '';
+}
+async function enterAdmin() {
+  clearTimeout(pollTimer);
+  $('#topActions').classList.add('hidden');
+  const back = /(^|[?&])settings|\/settings\/?$/i.test(location.search + location.pathname) ? location.pathname.replace(/settings\/?$/i, '') : '#';
+  $('#backLink').href = back; $('#backFromLogin').href = back;
+  if (adminCode) { try { await adminLogin(adminCode); return; } catch (e) { if (e.status !== 403) { showLogin(e.message); return; } } }
+  showLogin();
+}
+$('#adminGo').onclick = async () => {
+  const code = $('#adminCode').value; if (!code) return;
+  try { await adminLogin(code); } catch (e) { showLogin(e.status === 403 ? 'Wrong admin code.' : e.message); }
+};
+$('#adminCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#adminGo').click(); });
+$('#adminLogout').onclick = () => { adminCode = ''; sessionStorage.removeItem(SS_ADMIN); dirty = false; showLogin(); };
+$('#resetDefaults').onclick = () => {
+  if (!confirm('Fill the form with the original default settings? Nothing is saved until you press “Save settings”.')) return;
+  draft = clone(DEFAULT_CONFIG); renderAdmin(); markDirty();
+};
+$('#changeUrl').onclick = () => showBanner('Paste the address of your Cloudflare Worker. This is stored in this browser only.');
+
+function msg(text, cls) { const m = $('#saveMsg'); m.textContent = text; m.className = 'msg ' + (cls || ''); }
+$('#saveAll').onclick = async () => {
+  const body = {code: adminCode, config: draft};
+  const dl = $('#sNewDl').value, ad = $('#sNewAd').value, ad2 = $('#sNewAd2').value;
+  if (ad && ad !== ad2) { msg('The two new admin codes are not the same.', 'err'); return; }
+  if (dl) body.newDownloadCode = dl;
+  if (ad) body.newAdminCode = ad;
+  $('#saveAll').disabled = true; msg('Saving…');
+  try {
+    const r = await api('admin/save', {method: 'POST', body: JSON.stringify(body)});
+    if (ad) { adminCode = ad; sessionStorage.setItem(SS_ADMIN, ad); }
+    applyConfig(r.config, r.rev);
+    draft = clone(CFG); dirty = false; renderAdmin(); showDefaultWarn(r.defaultCodes);
+    msg('Saved. Other devices update within ' + CFG.pollSeconds + ' seconds.', 'ok');
+  } catch (e) {
+    if (e.status === 403) { showLogin('The admin code is no longer valid. Log in again.'); }
+    else msg(e.message, 'err');
+  } finally { $('#saveAll').disabled = false; }
+};
+$('#clrGo').onclick = async () => {
+  const date = $('#clrDate').value, port = $('#clrPort').value;
+  if (!date) { alert('Choose a date.'); return; }
+  if (!confirm('Delete ALL entries for ' + date + ' · ' + port + '? This cannot be undone.')) return;
+  try { const r = await api('admin/clear', {method: 'POST', body: JSON.stringify({code: adminCode, date, port})}); msg(r.deleted + ' entries deleted for ' + date + ' · ' + port + '.', 'ok'); snapshot = ''; }
+  catch (e) { msg(e.message, 'err'); }
+};
+
+/* ============================ routing ============================ */
+function isSettings() {
+  return /^#\/?settings\/?$/i.test(location.hash) || /(^|[?&])settings(=|&|$)/i.test(location.search) || /\/settings\/?$/i.test(location.pathname);
+}
+async function route() {
+  const s = isSettings();
+  $('#viewLog').classList.toggle('hidden', s);
+  $('#viewAdmin').classList.toggle('hidden', !s);
+  if (s) { await enterAdmin(); return; }
+  $('#topActions').classList.remove('hidden');
+  window.scrollTo(0, 0);
+  try { await loadConfig(); } catch {}
+  render(); await load(true); schedulePoll();
+}
+window.addEventListener('hashchange', route);
+
+applyConfig(CFG);
 render();
-if (getBase() === null) { setOnline(false, 'No Worker address set'); showBanner(); }
-else load(true);
-schedulePoll();
+route();
 })();
 </script>
 </body>
