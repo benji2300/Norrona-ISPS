@@ -1,30 +1,561 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Norrøna ISPS</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(110deg,#102238,#1b3351);color:#eef6ff;font:15px Arial,sans-serif}header{padding:22px 3%;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}h1,h2{color:#f4c45b;letter-spacing:2px}h1{font-size:clamp(25px,4vw,42px);margin:12px 0 4px}h2{margin:0 0 15px}main{padding:0 3% 40px}.box{background:#172e49;border:1px solid #355b7a;border-radius:12px;padding:18px;margin:18px 0}.filters,.heading{display:flex;gap:16px;align-items:end;flex-wrap:wrap}.heading{justify-content:space-between}.field{display:grid;gap:7px}label{font-size:12px;font-weight:bold}input,select,button{font:inherit;padding:10px;border-radius:7px}input,select{background:#0e2138;border:1px solid #456987;color:white;min-width:0}input[type=date]{color-scheme:dark}button{border:1px solid #426686;background:#294d70;color:white;cursor:pointer}button:hover{filter:brightness(1.18)}.gold,.tabs .active{background:#f4c45b;color:#12263e;font-weight:bold}.green{background:#358e68}.red{background:#a3444e}.tabs{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;min-width:950px}th{background:#244461;color:#f4c45b;text-align:left;font-size:12px;padding:13px 10px;white-space:nowrap}table.crew th{background:white;color:black;border:2px solid black;font-size:15px}td{padding:7px;border-bottom:1px solid #35526c}td input{width:100%;min-width:95px}td .clock{width:115px}td.actions{white-space:nowrap}td button{margin-right:5px}.hint{font-size:12px;color:#c5d7e8;margin-top:12px}#badge{display:inline-block;background:#a3444e;padding:8px 15px;border-radius:24px;font-size:13px;font-weight:bold}#badge.online{background:#31885d}#status{font-size:12px;margin-top:10px;color:#c5d7e8}#upload{max-width:250px;font-size:12px}.hidden{display:none}@media(max-width:650px){header,main{padding-left:4%;padding-right:4%}}
-</style></head><body><header><div><span id="badge">● Offline</span><h1>WELCOME ABOARD NORRØNA</h1><div>ISPS</div></div><button id="download" class="gold">⬇ Download Log (Excel)</button></header><main><div class="box filters"><div class="field"><label>DATE</label><input id="date" type="date"></div><div class="field"><label>PORT</label><select id="port"><option>Torshavn</option><option>Hirtshals</option><option>Seyðisfjörður</option></select></div><div class="hint">Select today or up to 30 days ahead. Entries are shared between devices when connected to Cloudflare.</div></div><nav class="tabs"><button data-tab="staff" class="active">Smyril Line staff</button><button data-tab="visitors">Visitor list</button><button data-tab="on">Crew sign on</button><button data-tab="off">Crew sign off</button></nav><section class="box"><div class="heading"><h2 id="title">SMYRIL LINE STAFF</h2><div id="uploadArea"><label>Upload names (CSV or TXT)</label><input id="upload" type="file" accept=".csv,.txt"></div></div><div class="scroll"><table id="table"><thead id="head"></thead><tbody id="body"></tbody></table></div><div class="hint" id="hint"></div><div id="status"></div></section><div class="hint">Cloudflare D1 stores the records. Logs are removed seven days after their first download when the API next processes a log request. Protect the site with Cloudflare Access before storing personal information.</div></main><script>
-(()=>{'use strict';
-// CHANGE THIS ONLY if the API is hosted on a DIFFERENT domain.
-// If this HTML is hosted on the same Cloudflare Pages project as the API, leave it empty.
-const API_BASE = '';
-const $=s=>document.querySelector(s), badge=$('#badge'),date=$('#date'),port=$('#port');
-const columns={staff:[['name','NAME'],['signOn','ACTUAL SIGN ON TIME'],['signOff','ACTUAL SIGN OFF TIME']],visitors:[['name','VISITOR NAME'],['company','COMPANY'],['crew','CREW MEMBER TO VISIT'],['department','DEPARTMENT'],['card','VISITOR CARD NO.'],['signOn','SIGN ON TIME'],['signOff','SIGN OFF TIME']],on:[['crewNo','Crew-No.'],['name','CrewName'],['rank','Rank'],['fireCard','FireCard'],['signOn','ACTUAL SIGN ON TIME']],off:[['crewNo','Crew-No.'],['name','CrewName'],['rank','Rank'],['fireCard','FireCard'],['signOff','ACTUAL SIGN OFF TIME']]};
-const titles={staff:'SMYRIL LINE STAFF',visitors:'VISITOR LIST',on:'CREW SIGN ON',off:'CREW SIGN OFF'};
-let tab='staff',rows={staff:[],visitors:[],on:[],off:[]},pending=new Map(),busy=false,saveTimer,stamp='';
-const dateString=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');date.value=dateString(new Date());const max=new Date();max.setDate(max.getDate()+30);date.max=dateString(max);
-function online(v){badge.textContent=v?'● Online':'● Offline';badge.classList.toggle('online',v)}function status(s){$('#status').textContent=s}function id(){return crypto.randomUUID()}function time(){return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false})}
-async function api(path,options={}){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);try{const r=await fetch(API_BASE+'/api/'+path,{...options,signal:controller.signal,cache:'no-store',headers:{'Content-Type':'application/json'}});const j=await r.json();if(!r.ok)throw Error(j.error||'HTTP '+r.status);online(true);return j}catch(e){online(false);throw e}finally{clearTimeout(timer)}}
-function url(){return 'log?date='+encodeURIComponent(date.value)+'&port='+encodeURIComponent(port.value)}
-async function load(force=false){if(pending.size||busy||(!force&&document.activeElement?.closest?.('#body')))return;const current=date.value+'|'+port.value;try{const data=await api(url());if(current!==date.value+'|'+port.value)return;const serialized=JSON.stringify(data.rows);if(serialized===stamp&&!force)return;stamp=serialized;rows={staff:[],visitors:[],on:[],off:[]};for(const r of data.rows){if(rows[r.tab])rows[r.tab].push(r)}if(!rows.visitors.length)rows.visitors.push({id:id(),position:1,data:{},virtual:true});render();status('Synced '+new Date().toLocaleTimeString('en-GB'))}catch(e){status('Offline: '+e.message)}}
-function queue(row,fields){const p=pending.get(row.id)||{date:date.value,port:port.value,tab,position:row.position,fields:{}};Object.assign(p.fields,fields);pending.set(row.id,p);row.virtual=false;clearTimeout(saveTimer);saveTimer=setTimeout(flush,650)}
-async function flush(){if(busy)return;busy=true;clearTimeout(saveTimer);try{for(const [rid,p] of [...pending]){const sent={...p.fields};await api('row',{method:'POST',body:JSON.stringify({...p,id:rid,fields:sent})});const current=pending.get(rid);if(current){for(const f in sent)if(current.fields[f]===sent[f])delete current.fields[f];if(!Object.keys(current.fields).length)pending.delete(rid)}}status('Saved')}catch(e){status('Not saved yet: '+e.message);saveTimer=setTimeout(flush,4000)}finally{busy=false}}
-async function settle(){for(let i=0;i<3&&pending.size;i++)await flush()}
-function input(row,f){const x=document.createElement('input');x.value=row.data[f]||'';x.setAttribute('aria-label',f);if(f==='signOn'||f==='signOff'){x.className='clock';x.placeholder='HH:MM';x.maxLength=5;x.onfocus=()=>{if(!x.value){x.value=time();row.data[f]=x.value;queue(row,{[f]:x.value});flush()}};x.onchange=()=>{if(x.value&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(x.value)){alert('Use 24-hour HH:MM format');x.value=row.data[f]||'';return}row.data[f]=x.value;queue(row,{[f]:x.value});flush()}}else{x.oninput=()=>{if(f==='card')x.value=x.value.replace(/\D/g,'');row.data[f]=x.value;queue(row,{[f]:x.value})};x.onblur=()=>{if(pending.size)flush()}}return x}
-function render(){$('#title').textContent=titles[tab];$('#uploadArea').classList.toggle('hidden',tab==='visitors');$('#table').classList.toggle('crew',tab==='on'||tab==='off');const h=$('#head'),b=$('#body');h.replaceChildren();b.replaceChildren();const hr=document.createElement('tr');for(const [,label] of columns[tab]){const th=document.createElement('th');th.textContent=label;hr.append(th)}const th=document.createElement('th');th.textContent='MANAGE';hr.append(th);h.append(hr);rows[tab].forEach((row,i)=>{const tr=document.createElement('tr');for(const [f] of columns[tab]){const td=document.createElement('td');td.append(input(row,f));tr.append(td)}const td=document.createElement('td');td.className='actions';if(tab==='visitors'){const plus=document.createElement('button');plus.className='green';plus.textContent='+';plus.onclick=()=>add(i);td.append(plus)}const minus=document.createElement('button');minus.className='red';minus.textContent='−';minus.onclick=()=>remove(row);td.append(minus);tr.append(td);b.append(tr)});if(tab==='on'||tab==='off'){const tr=document.createElement('tr'),td=document.createElement('td'),btn=document.createElement('button');td.colSpan=columns[tab].length+1;btn.className='green';btn.textContent='+ Add crew member';btn.onclick=()=>add(rows[tab].length-1);td.append(btn);tr.append(td);b.append(tr)}$('#hint').textContent=tab==='staff'?'Import staff names. No manual add.':tab==='visitors'?'Fill in visitor details. + adds a row; − deletes it.':'Import crew or add extra members manually.';}
-function add(i){const list=rows[tab],prev=list[i],next=list[i+1],position=prev?(next?(prev.position+next.position)/2:prev.position+1):1,row={id:id(),position,data:{}};list.splice(i+1,0,row);queue(row,{});flush();render()}
-async function remove(row){if(!confirm('Remove this row?'))return;pending.delete(row.id);if(!row.virtual){try{await api('row?id='+encodeURIComponent(row.id),{method:'DELETE'})}catch(e){status('Could not delete: '+e.message);return}}rows[tab]=rows[tab].filter(r=>r!==row);if(tab==='visitors'&&!rows.visitors.length)rows.visitors.push({id:id(),position:1,data:{},virtual:true});stamp='';render()}
-$('#upload').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const text=await file.text(),lines=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),sep=lines[0]?.includes(';')?';':lines[0]?.includes('\t')?'\t':',';let data=lines.map(s=>s.split(sep).map(x=>x.trim().replace(/^"|"$/g,'')));const header=data[0].map(s=>s.toLowerCase().replace(/[^a-z0-9]/g,''));const nameIndex=header.findIndex(s=>['name','navn','crewname','fullname'].includes(s));if(nameIndex>=0)data.shift();const imported=data.map(r=>tab==='staff'?{name:r[nameIndex>=0?nameIndex:0]||''}:nameIndex>=0?{crewNo:r[header.indexOf('crewno')]||'',name:r[nameIndex]||'',rank:r[header.indexOf('rank')]||'',fireCard:r[header.indexOf('firecard')]||''}:r.length>=4?{crewNo:r[0],name:r[1],rank:r[2],fireCard:r[3]}:{name:r[0]}).filter(r=>r.name||r.crewNo);if(!imported.length)throw Error('No names found');await settle();await api('rows',{method:'POST',body:JSON.stringify({date:date.value,port:port.value,tab,rows:imported})});stamp='';await load(true);alert(imported.length+' names imported')}catch(err){alert('Import failed: '+err.message)}finally{e.target.value=''}};
-// Excel-compatible XML workbook with four worksheets; opens in Excel (XML format).
-function escapeXml(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-$('#download').onclick=async()=>{const code=prompt('Enter download code:');if(code===null)return;try{await settle();const result=await api('export',{method:'POST',body:JSON.stringify({date:date.value,port:port.value,code})});const sheetNames={staff:'Smyril Line staff',visitors:'Visitor list',on:'Crew sign on',off:'Crew sign off'};let xml='<?xml version="1.0" encoding="UTF-8"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';for(const t of Object.keys(sheetNames)){const all=[['Date',date.value,'Port',port.value],[],columns[t].map(x=>x[1]),...result.rows.filter(r=>r.tab===t).map(r=>columns[t].map(([f])=>r.data[f]||''))];xml+='<Worksheet ss:Name="'+escapeXml(sheetNames[t])+'"><Table>';for(const row of all){xml+='<Row>';for(const value of row)xml+='<Cell><Data ss:Type="String">'+escapeXml(value)+'</Data></Cell>';xml+='</Row>'}xml+='</Table></Worksheet>'}xml+='</Workbook>';const blob=new Blob([xml],{type:'application/vnd.ms-excel'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Norrona_ISPS_'+date.value+'_'+port.value+'.xml';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);status('Excel-compatible log downloaded')}catch(e){alert('Download failed: '+e.message)}};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));render()});async function change(){await settle();stamp='';await load(true)}date.onchange=change;port.onchange=change;window.addEventListener('beforeunload',e=>{if(pending.size){e.preventDefault();e.returnValue=''}});load(true);setInterval(()=>load(false),5000);
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Norrøna ISPS</title>
+<style>
+:root{
+  --navy:#0b2a4a; --navy2:#123c68; --gold:#e9b949; --gold-d:#c99a2e;
+  --bg:#eef2f7; --card:#ffffff; --line:#dbe3ec; --text:#17283b; --muted:#64768a;
+  --green:#1f9d63; --red:#d24b57; --blue:#2563a8;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+
+/* ---------- header ---------- */
+.top{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-bottom:4px solid var(--gold)}
+.top-in{max-width:1280px;margin:0 auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.brand h1{margin:0;font-size:clamp(22px,3.6vw,36px);letter-spacing:.14em;font-weight:800;line-height:1.1}
+.brand h1 span{color:var(--gold)}
+.sub{font-size:13px;letter-spacing:.35em;color:#b9cde3;font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 13px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.04em;background:rgba(210,75,87,.18);border:1px solid rgba(255,140,150,.6);color:#ffd5d9}
+.pill i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(210,75,87,.25)}
+.pill.online{background:rgba(31,157,99,.18);border-color:rgba(110,225,170,.7);color:#c9f7e1}
+.pill.online i{background:#3ddc97;box-shadow:0 0 0 3px rgba(61,220,151,.25)}
+.top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* ---------- buttons ---------- */
+.btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:9px;padding:9px 16px;cursor:pointer;font-weight:600;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:#b6c4d4;background:#f6f9fc}
+.btn.gold{background:var(--gold);border-color:var(--gold-d);color:#2b2000}
+.btn.gold:hover{background:#f1c660}
+.btn.ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+.btn.ghost:hover{background:rgba(255,255,255,.2)}
+.btn.add{background:#e8f6ef;border-color:#a9dcc2;color:#146b43}
+.btn.add:hover{background:#d8f0e4}
+.btn.del{background:#fdeceE;border-color:#f1b7bd;color:#a3222f}
+.btn.del:hover{background:#fbdadd}
+.btn.sq{width:38px;height:38px;padding:0;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+
+/* ---------- layout ---------- */
+main{max-width:1280px;margin:0 auto;padding:22px 24px 50px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(11,42,74,.06)}
+.filters{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;padding:18px 20px}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--muted);margin-bottom:6px}
+.field input,.field select{height:42px;min-width:190px;border:1px solid var(--line);border-radius:9px;padding:0 12px;background:#fff;font-weight:600}
+.field input:focus,.field select:focus,td input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,168,.15)}
+.note{color:var(--muted);font-size:13px;flex:1;min-width:220px}
+
+.tabs{display:flex;gap:6px;margin:22px 0 14px;padding:5px;background:#dfe7f0;border-radius:12px;width:fit-content;max-width:100%;flex-wrap:wrap}
+.tab{border:0;background:transparent;padding:10px 20px;border-radius:9px;font-weight:700;color:#41566d;cursor:pointer}
+.tab:hover{background:rgba(255,255,255,.6)}
+.tab.active{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(11,42,74,.3)}
+
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 20px;border-bottom:1px solid var(--line)}
+.panel-head h2{margin:0;font-size:20px;letter-spacing:.1em;color:var(--navy)}
+.count{font-size:13px;color:var(--muted);font-weight:600;margin-left:10px;letter-spacing:0}
+.upload{display:flex;align-items:center;gap:10px}
+.upload input{display:none}
+.hidden{display:none!important}
+
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{background:var(--navy);color:#fff;text-align:left;font-size:12px;letter-spacing:.08em;padding:13px 12px;white-space:nowrap;font-weight:700}
+th:first-child{border-top-left-radius:0}
+td{padding:7px 8px;border-bottom:1px solid #edf1f6}
+tbody tr:nth-child(even){background:#f8fafc}
+tbody tr:hover{background:#f0f5fb}
+td input{width:100%;height:38px;border:1px solid transparent;background:transparent;border-radius:8px;padding:0 10px;min-width:100px}
+td input:hover{border-color:var(--line);background:#fff}
+td input:focus{background:#fff}
+td input.clock{width:110px;min-width:110px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+td input.clock::placeholder{color:#b3bfcc;font-weight:500}
+td input.clock.filled{color:#0f6b43;background:#e8f6ef;border-color:#bfe5d1}
+td.act{white-space:nowrap;width:1%;text-align:right}
+td.act .btn+.btn{margin-left:6px}
+.empty{padding:34px 20px;text-align:center;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+#status.err{color:#b02a37;font-weight:600}
+.add-row{padding:14px 20px;border-top:1px solid var(--line)}
+
+/* ---------- connection banner ---------- */
+.banner{background:#fff8e6;border:1px solid #f0d58a;border-radius:14px;padding:16px 20px;margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.banner b{display:block;margin-bottom:2px}
+.banner .grow{flex:1;min-width:260px}
+.banner input{height:40px;border:1px solid #e0c36a;border-radius:9px;padding:0 12px;width:100%;margin-top:8px;background:#fff}
+
+@media(max-width:700px){
+  .top-in,main{padding-left:14px;padding-right:14px}
+  .tab{padding:9px 12px;font-size:14px}
+  .field input,.field select{min-width:150px}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="top-in">
+  <div class="brand">
+    <span id="pill" class="pill" title="Connection to the Cloudflare database"><i></i><span id="pillText">Offline</span></span>
+    <h1>WELCOME ABOARD <span>NORRØNA</span></h1>
+    <div class="sub">ISPS</div>
+  </div>
+  <div class="top-actions">
+    <button id="settings" class="btn ghost" title="Connection settings">⚙ Connection</button>
+    <button id="download" class="btn gold">⬇ Download log</button>
+  </div>
+</div></header>
+
+<main>
+  <div id="banner" class="banner hidden">
+    <div class="grow">
+      <b>Connect to Cloudflare</b>
+      <span id="bannerText">Paste the address of your Cloudflare Worker (for example https://norrona-isps.yourname.workers.dev).</span>
+      <input id="apiUrl" placeholder="https://norrona-isps.yourname.workers.dev" autocomplete="off" spellcheck="false">
+    </div>
+    <button id="saveUrl" class="btn gold">Save &amp; connect</button>
+  </div>
+
+  <section class="card filters">
+    <div class="field"><label for="date">DATE</label><input id="date" type="date"></div>
+    <div class="field"><label for="port">PORT</label>
+      <select id="port"><option>Torshavn</option><option>Hirtshals</option><option>Seyðisfjörður</option></select></div>
+    <div class="note">Entries can be made up to 30 days ahead. Each date and port has its own log, shared live between all devices.</div>
+  </section>
+
+  <nav class="tabs" aria-label="Menu">
+    <button class="tab active" data-tab="staff">Smyril Line staff</button>
+    <button class="tab" data-tab="visitors">Visitor list</button>
+    <button class="tab" data-tab="on">Crew sign on</button>
+    <button class="tab" data-tab="off">Crew sign off</button>
+  </nav>
+
+  <section class="card">
+    <div class="panel-head">
+      <h2><span id="title">SMYRIL LINE STAFF</span><span id="count" class="count"></span></h2>
+      <div id="uploadBox" class="upload">
+        <label class="btn" for="upload">⬆ Upload list</label>
+        <input id="upload" type="file" accept=".xlsx,.csv,.txt">
+      </div>
+    </div>
+    <div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+    <div id="addRow" class="add-row hidden"><button id="addBtn" class="btn add">＋ Add crew member</button></div>
+    <div class="foot"><span id="help"></span><span id="status"></span></div>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const LS_KEY = 'norrona_isps_api_url';
+
+const TITLES = {staff:'SMYRIL LINE STAFF', visitors:'VISITOR LIST', on:'CREW SIGN ON', off:'CREW SIGN OFF'};
+const SHEETS = {staff:'Smyril Line staff', visitors:'Visitor list', on:'Crew sign on', off:'Crew sign off'};
+const FIELDS = {
+  staff:[['name','NAME'],['signOn','SIGN ON (ACTUAL TIME)'],['signOff','SIGN OFF (ACTUAL TIME)']],
+  visitors:[['name','VISITOR NAME'],['company','COMPANY'],['crew','CREW MEMBER TO VISIT'],['department','DEPARTMENT'],['card','VISITOR CARD NO.'],['signOn','SIGN ON TIME'],['signOff','SIGN OFF TIME']],
+  on:[['crewNo','Crew-No.'],['name','CrewName'],['rank','Rank'],['fireCard','FireCard'],['signOn','SIGN ON (ACTUAL TIME)']],
+  off:[['crewNo','Crew-No.'],['name','CrewName'],['rank','Rank'],['fireCard','FireCard'],['signOff','SIGN OFF (ACTUAL TIME)']],
+};
+const HELP = {
+  staff:'Staff are added by uploading a list. Click an empty time box to insert the actual time (24-hour).',
+  visitors:'Fill in everything by hand. ＋ adds a line below, − removes the line.',
+  on:'Upload the crew list, or add extra crew below. Click an empty time box to insert the actual time.',
+  off:'Upload the crew list, or add extra crew below. Click an empty time box to insert the actual time.',
+};
+
+const uuid = () => crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+const fmtDate = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+const nowTime = () => new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', hour12:false});
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const dateEl = $('#date'), portEl = $('#port');
+dateEl.value = fmtDate(new Date());
+const maxD = new Date(); maxD.setDate(maxD.getDate() + 30);
+dateEl.max = fmtDate(maxD);
+
+let tab = 'staff';
+let rows = {staff:[], visitors:[], on:[], off:[]};
+let snapshot = '';
+const pending = new Map();
+let flushTimer = null, flushing = false, failures = 0, pollTimer = null;
+
+/* ---------- connection settings ---------- */
+function normalizeUrl(v) {
+  v = (v || '').trim().replace(/\/+$/, '').replace(/\/api$/i, '');
+  if (!v) return '';
+  if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+  return v;
+}
+function getBase() {
+  const saved = localStorage.getItem(LS_KEY);
+  if (saved) return normalizeUrl(saved);
+  // Hosted together with the API on Cloudflare -> same origin; on GitHub Pages we need an address
+  return /github\.io$/i.test(location.hostname) || location.protocol === 'file:' ? null : '';
+}
+function showBanner(text) {
+  $('#banner').classList.remove('hidden');
+  if (text) $('#bannerText').textContent = text;
+  $('#apiUrl').value = localStorage.getItem(LS_KEY) || '';
+}
+$('#settings').onclick = () => showBanner('Paste the address of your Cloudflare Worker.');
+$('#saveUrl').onclick = () => {
+  const v = normalizeUrl($('#apiUrl').value);
+  if (!v) { alert('Please paste the Worker address first.'); return; }
+  localStorage.setItem(LS_KEY, v);
+  $('#banner').classList.add('hidden');
+  failures = 0; snapshot = '';
+  load(true);
+};
+
+/* ---------- status ---------- */
+function setOnline(ok, why) {
+  $('#pill').classList.toggle('online', ok);
+  $('#pillText').textContent = ok ? 'Online' : 'Offline';
+  $('#pill').title = ok ? 'Connected to the Cloudflare database' : (why || 'No connection to the database');
+}
+function say(msg, err) { const s = $('#status'); s.textContent = msg; s.classList.toggle('err', !!err); }
+
+async function api(path, opts = {}) {
+  const base = getBase();
+  if (base === null) { setOnline(false, 'No Worker address set'); showBanner(); throw new Error('Worker address is not set'); }
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 10000);
+  let res;
+  try {
+    res = await fetch(base + '/api/' + path, {...opts, signal: ctrl.signal, cache: 'no-store', headers: opts.body ? {'Content-Type':'application/json'} : undefined});
+  } catch (e) {
+    setOnline(false, 'Cannot reach the server');
+    throw new Error(e.name === 'AbortError' ? 'The server did not answer in time' : 'Cannot reach the server – check the Worker address');
+  } finally { clearTimeout(timer); }
+  let body = null;
+  try { body = await res.json(); } catch { /* not JSON */ }
+  if (!body) {
+    setOnline(false, 'The address is not the ISPS Worker');
+    showBanner('This address does not answer like the ISPS Worker. Check the address and try again.');
+    throw new Error('The address does not answer like the ISPS Worker');
+  }
+  if (!res.ok) {
+    if (res.status >= 500) setOnline(false, body.error);
+    const e = new Error(body.error || 'Error ' + res.status); e.status = res.status; throw e;
+  }
+  setOnline(true);
+  return body;
+}
+
+/* ---------- load / poll ---------- */
+const isEditing = () => { const a = document.activeElement; return a && a.tagName === 'INPUT' && a.closest('#body'); };
+function group(list) {
+  const g = {staff:[], visitors:[], on:[], off:[]};
+  for (const r of list) if (g[r.tab]) g[r.tab].push({id:r.id, position:r.position, data:r.data});
+  if (!g.visitors.length) g.visitors.push({id:uuid(), position:1, data:{}, virtual:true});
+  return g;
+}
+async function load(force) {
+  if (!force && (pending.size || flushing || isEditing())) return;
+  const key = dateEl.value + '|' + portEl.value;
+  try {
+    const d = await api('log?date=' + encodeURIComponent(dateEl.value) + '&port=' + encodeURIComponent(portEl.value));
+    failures = 0;
+    if (key !== dateEl.value + '|' + portEl.value) return;
+    if (!force && (pending.size || flushing || isEditing())) return;
+    const snap = JSON.stringify(d.rows);
+    if (!force && snap === snapshot) { say('Up to date · ' + new Date().toLocaleTimeString('en-GB')); return; }
+    snapshot = snap;
+    rows = group(d.rows);
+    render();
+    say('Synchronised · ' + new Date().toLocaleTimeString('en-GB'));
+  } catch (e) {
+    failures++;
+    say(e.message, true);
+  }
+}
+function schedulePoll() {
+  clearTimeout(pollTimer);
+  const wait = failures ? Math.min(5000 * (failures + 1), 30000) : 5000;
+  pollTimer = setTimeout(async () => { await load(false); schedulePoll(); }, wait);
+}
+
+/* ---------- save ---------- */
+function queue(row, fields) {
+  const p = pending.get(row.id) || {date:dateEl.value, port:portEl.value, tab, position:row.position, fields:{}};
+  Object.assign(p.fields, fields);
+  pending.set(row.id, p);
+  row.virtual = false;
+  clearTimeout(flushTimer);
+  flushTimer = setTimeout(flush, 600);
+}
+async function flush() {
+  if (flushing) return;
+  clearTimeout(flushTimer);
+  flushing = true;
+  try {
+    for (const [id, p] of [...pending]) {
+      const sent = {...p.fields};
+      await api('row', {method:'POST', body:JSON.stringify({date:p.date, port:p.port, tab:p.tab, id, position:p.position, fields:sent})});
+      const cur = pending.get(id);
+      if (cur) {
+        for (const f of Object.keys(sent)) if (cur.fields[f] === sent[f]) delete cur.fields[f];
+        if (!Object.keys(cur.fields).length) pending.delete(id);
+      }
+    }
+    say('Saved · ' + new Date().toLocaleTimeString('en-GB'));
+  } catch (e) {
+    say('Not saved yet – retrying (' + e.message + ')', true);
+    flushTimer = setTimeout(flush, 5000);
+  } finally { flushing = false; }
+}
+async function settle() { clearTimeout(flushTimer); for (let i = 0; i < 3 && pending.size; i++) await flush(); }
+
+/* ---------- table ---------- */
+function makeInput(row, f) {
+  const x = document.createElement('input');
+  x.value = row.data[f] || '';
+  x.setAttribute('aria-label', f);
+  if (f === 'signOn' || f === 'signOff') {
+    x.className = 'clock' + (x.value ? ' filled' : '');
+    x.placeholder = 'HH:MM'; x.maxLength = 5; x.autocomplete = 'off';
+    x.addEventListener('focus', () => {
+      if (!x.value) { x.value = nowTime(); x.classList.add('filled'); row.data[f] = x.value; queue(row, {[f]: x.value}); flush(); }
+    });
+    x.addEventListener('change', () => {
+      if (x.value && !TIME_RE.test(x.value)) { alert('Use 24-hour time, for example 14:35'); x.value = row.data[f] || ''; return; }
+      x.classList.toggle('filled', !!x.value);
+      row.data[f] = x.value; queue(row, {[f]: x.value}); flush();
+    });
+  } else {
+    if (f === 'card') { x.inputMode = 'numeric'; x.placeholder = 'Card no.'; }
+    if (f === 'name') x.placeholder = 'Name';
+    x.addEventListener('input', () => {
+      if (f === 'card') x.value = x.value.replace(/\D/g, '');
+      row.data[f] = x.value; queue(row, {[f]: x.value});
+    });
+    x.addEventListener('blur', () => { if (pending.size) flush(); });
+  }
+  return x;
+}
+
+function render() {
+  $('#title').textContent = TITLES[tab];
+  $('#uploadBox').classList.toggle('hidden', tab === 'visitors');
+  $('#addRow').classList.toggle('hidden', !(tab === 'on' || tab === 'off'));
+  $('#help').textContent = HELP[tab];
+  const head = $('#head'), body = $('#body');
+  head.replaceChildren(); body.replaceChildren();
+
+  const hr = document.createElement('tr');
+  for (const [, label] of FIELDS[tab]) { const th = document.createElement('th'); th.textContent = label; hr.append(th); }
+  const mh = document.createElement('th'); mh.style.textAlign = 'right'; mh.textContent = ''; hr.append(mh);
+  head.append(hr);
+
+  const list = rows[tab];
+  const filled = list.filter(r => Object.values(r.data).some(v => String(v || '').trim())).length;
+  $('#count').textContent = filled ? '· ' + filled + (filled === 1 ? ' entry' : ' entries') : '';
+
+  if (!list.length) {
+    const tr = document.createElement('tr'), td = document.createElement('td');
+    td.colSpan = FIELDS[tab].length + 1; td.className = 'empty';
+    td.textContent = tab === 'staff' ? 'No staff yet – upload a list to begin.' : 'Nothing here yet – upload a list or add a line.';
+    tr.append(td); body.append(tr);
+  }
+  list.forEach((row, i) => {
+    const tr = document.createElement('tr');
+    for (const [f] of FIELDS[tab]) { const td = document.createElement('td'); td.append(makeInput(row, f)); tr.append(td); }
+    const td = document.createElement('td'); td.className = 'act';
+    if (tab === 'visitors') {
+      const plus = document.createElement('button'); plus.className = 'btn add sq'; plus.textContent = '+'; plus.title = 'Add a line below';
+      plus.onclick = () => addRow(i); td.append(plus);
+    }
+    const minus = document.createElement('button'); minus.className = 'btn del sq'; minus.textContent = '−'; minus.title = 'Remove this line';
+    minus.onclick = () => removeRow(row); td.append(minus);
+    tr.append(td); body.append(tr);
+  });
+}
+
+$('#addBtn').onclick = () => addRow(rows[tab].length - 1);
+
+function addRow(after) {
+  const list = rows[tab], prev = list[after], next = list[after + 1];
+  const position = !prev ? 1 : next ? (prev.position + next.position) / 2 : prev.position + 1;
+  const row = {id:uuid(), position, data:{}};
+  list.splice(after + 1, 0, row);
+  queue(row, {}); flush(); render();
+}
+async function removeRow(row) {
+  if (!confirm('Remove this line?')) return;
+  pending.delete(row.id);
+  if (!row.virtual) {
+    try { await api('row?id=' + encodeURIComponent(row.id), {method:'DELETE'}); }
+    catch (e) { say('Could not remove the line: ' + e.message, true); return; }
+  }
+  rows[tab] = rows[tab].filter(r => r !== row);
+  if (tab === 'visitors' && !rows.visitors.length) rows.visitors.push({id:uuid(), position:1, data:{}, virtual:true});
+  snapshot = ''; render(); say('Line removed');
+}
+
+/* ---------- upload (CSV / TXT / XLSX) ---------- */
+function parseDelimited(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const d = lines[0]?.includes(';') ? ';' : lines[0]?.includes('\t') ? '\t' : ',';
+  return lines.map(l => l.split(d).map(s => s.trim().replace(/^"|"$/g, '')));
+}
+async function readXlsx(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('Not a valid .xlsx file');
+  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  const entries = {};
+  for (let i = 0; i < n; i++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    entries[new TextDecoder().decode(u8.slice(p + 46, p + 46 + nl))] = {method, csize, off};
+    p += 46 + nl + el + cl;
+  }
+  const get = async name => {
+    const e = entries[name]; if (!e) return null;
+    const nl = dv.getUint16(e.off + 26, true), el = dv.getUint16(e.off + 28, true);
+    const data = u8.slice(e.off + 30 + nl + el, e.off + 30 + nl + el + e.csize);
+    if (e.method === 0) return new TextDecoder().decode(data);
+    if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot read .xlsx – save the list as CSV instead');
+    const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new TextDecoder().decode(await new Response(stream).arrayBuffer());
+  };
+  const parse = s => new DOMParser().parseFromString(s, 'application/xml');
+  const shared = [];
+  const ss = await get('xl/sharedStrings.xml');
+  if (ss) for (const si of parse(ss).getElementsByTagName('si')) shared.push([...si.getElementsByTagName('t')].map(t => t.textContent).join(''));
+  const sheet = Object.keys(entries).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)))[0];
+  if (!sheet) throw new Error('No worksheet found');
+  const out = [];
+  for (const r of parse(await get(sheet)).getElementsByTagName('row')) {
+    const row = [];
+    for (const c of r.getElementsByTagName('c')) {
+      const col = c.getAttribute('r').replace(/\d+/g, '').split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+      const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0]?.textContent ?? '';
+      row[col] = t === 's' ? (shared[+v] ?? '') : t === 'inlineStr' ? [...c.getElementsByTagName('t')].map(x => x.textContent).join('') : v;
+    }
+    out.push(Array.from(row, x => x ?? ''));
+  }
+  return out;
+}
+function toEntries(data) {
+  if (!data.length) return [];
+  const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const head = data[0].map(norm);
+  const nameCol = head.findIndex(h => ['name','navn','crewname','fullname','employee'].includes(h));
+  const hasHeader = nameCol >= 0;
+  const body = (hasHeader ? data.slice(1) : data).filter(r => r.some(v => String(v || '').trim()));
+  const idx = names => head.findIndex(h => names.includes(h));
+  return body.map(r => {
+    if (tab === 'staff') return {name:String(r[hasHeader ? nameCol : 0] ?? '').trim()};
+    if (hasHeader) {
+      const g = names => { const i = idx(names); return i >= 0 ? String(r[i] ?? '').trim() : ''; };
+      return {crewNo:g(['crewno','crewnumber']), name:String(r[nameCol] ?? '').trim(), rank:g(['rank']), fireCard:g(['firecard','firecardno'])};
+    }
+    return r.length >= 4 ? {crewNo:String(r[0]), name:String(r[1]), rank:String(r[2]), fireCard:String(r[3])} : {name:String(r[0] ?? '')};
+  }).filter(e => e.name || e.crewNo);
+}
+$('#upload').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const data = /\.xlsx$/i.test(file.name) ? await readXlsx(await file.arrayBuffer()) : parseDelimited(await file.text());
+    const list = toEntries(data);
+    if (!list.length) throw new Error('No names found in the file');
+    await settle();
+    await api('rows', {method:'POST', body:JSON.stringify({date:dateEl.value, port:portEl.value, tab, rows:list})});
+    await load(true);
+    say(list.length + ' entries imported');
+  } catch (err) { alert('Import failed: ' + err.message); }
+  finally { e.target.value = ''; }
+};
+
+/* ---------- Excel export (real .xlsx, no external libraries) ---------- */
+const crcTable = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcTable[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files) {
+  const enc = new TextEncoder(), chunks = [], central = []; let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(12, 0x21, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, name.length, true);
+    chunks.push(new Uint8Array(lh.buffer), name, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(14, 0x21, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true); ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + size;
+  }
+  const cd = central.reduce((s, c) => s + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cd, true); end.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xe = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function sheetXml(aoa, widths) {
+  const cells = (r, ri) => r.map((v, ci) => v === '' || v == null ? '' :
+    `<c r="${String.fromCharCode(65 + ci)}${ri + 1}" t="inlineStr"${ri === 2 || (ri === 0 && ci % 2 === 0) ? ' s="1"' : ''}><is><t xml:space="preserve">${xe(v)}</t></is></c>`).join('');
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>' +
+    widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols><sheetData>' +
+    aoa.map((r, ri) => `<row r="${ri + 1}">${cells(r, ri)}</row>`).join('') + '</sheetData></worksheet>';
+}
+function buildXlsx(sheets) {
+  const enc = new TextEncoder(), f = (name, text) => ({name, data:enc.encode(text)}), H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zipStore([
+    f('[Content_Types].xml', H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>'),
+    f('_rels/.rels', H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'),
+    f('xl/workbook.xml', H + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => `<sheet name="${xe(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>'),
+    f('xl/_rels/workbook.xml.rels', H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`),
+    f('xl/styles.xml', H + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'),
+    ...sheets.map((s, i) => f(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s.aoa, s.widths))),
+  ]);
+}
+
+$('#download').onclick = async () => {
+  const code = prompt('Enter the download code:');
+  if (code === null) return;
+  try {
+    await settle();
+    const log = await api('export', {method:'POST', body:JSON.stringify({date:dateEl.value, port:portEl.value, code})});
+    const sheets = Object.keys(SHEETS).map(t => {
+      const cols = FIELDS[t];
+      const data = log.rows.filter(r => r.tab === t && Object.values(r.data).some(v => String(v ?? '').trim())).map(r => cols.map(([f]) => r.data[f] || ''));
+      return {name:SHEETS[t], widths:cols.map(() => 24), aoa:[['Date', dateEl.value, 'Port', portEl.value], [], cols.map(c => c[1]), ...data]};
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(buildXlsx(sheets));
+    a.download = 'Norrona_ISPS_' + dateEl.value + '_' + portEl.value.replace(/[^a-zA-Z0-9]/g, '_') + '.xlsx';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    say('Log downloaded – it will be deleted 7 days after the first download');
+  } catch (err) { alert(err.status === 403 ? 'Incorrect code.' : 'Download failed: ' + err.message); }
+};
+
+/* ---------- navigation ---------- */
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+  render();
+});
+async function changeTarget() {
+  if (dateEl.value > dateEl.max) { alert('You can only select up to 30 days ahead.'); dateEl.value = fmtDate(new Date()); }
+  if (!dateEl.value) dateEl.value = fmtDate(new Date());
+  await settle(); snapshot = ''; await load(true);
+}
+dateEl.addEventListener('change', changeTarget);
+portEl.addEventListener('change', changeTarget);
+window.addEventListener('online', () => { failures = 0; load(true); });
+window.addEventListener('beforeunload', e => { if (pending.size) { e.preventDefault(); e.returnValue = ''; } });
+
+render();
+if (getBase() === null) { setOnline(false, 'No Worker address set'); showBanner(); }
+else load(true);
+schedulePoll();
 })();
-</script></body></html>
+</script>
+</body>
+</html>
