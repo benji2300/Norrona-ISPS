@@ -4,7 +4,15 @@
 <script type="module">
 // To enable Firebase, paste your COMPLETE Firebase web app config here.
 // The green status is shown only after a successful Firestore server read.
-const firebaseConfig = null;
+const firebaseConfig = {
+  apiKey: "AIzaSyBNPwPBgDWZmkd3QkbUW-TEsed_7bSDu94",
+  authDomain: "norrona-isps.firebaseapp.com",
+  projectId: "norrona-isps",
+  storageBucket: "norrona-isps.firebasestorage.app",
+  messagingSenderId: "1020447823252",
+  appId: "1:1020447823252:web:614ea8175b462e2e832b81",
+  measurementId: "G-NVG99GR6RV"
+};
 const KEY='norrona_logs_v1',PASSWORD='Welcome1';const $=s=>document.querySelector(s);const titles={staff:'SMYRIL LINE STAFF',visitors:'VISITOR LIST',on:'CREW SIGN ON',off:'CREW SIGN OFF'};
 const fields={staff:[['name','NAME'],['signOn','ACTUAL SIGN ON TIME'],['signOff','ACTUAL SIGN OFF TIME']],visitors:[['name','VISITOR NAME'],['company','COMPANY'],['crew','CREW MEMBER TO VISIT'],['department','DEPARTMENT'],['card','VISITOR CARD NO.'],['signOn','SIGN ON TIME'],['signOff','SIGN OFF TIME']],on:[['crewNo','Crew-No.'],['name','CrewName'],['rank','Rank'],['fireCard','FireCard'],['signOn','ACTUAL SIGN ON TIME']],off:[['crewNo','Crew-No.'],['name','CrewName'],['rank','Rank'],['fireCard','FireCard'],['signOff','ACTUAL SIGN OFF TIME']]};
 let tab='staff',db={};try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}const date=$('#date'),port=$('#port');const fmt=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');date.value=fmt(new Date());const future=new Date();future.setDate(future.getDate()+30);date.max=fmt(future);
