@@ -59,7 +59,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:0 0 
 select{appearance:auto}
 .fld label,.lbl{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted);margin:0 0 6px;text-transform:uppercase}
 .timecell{display:flex;gap:6px;align-items:center}
-td input.clock{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+td input.clock{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.04em;min-width:96px}
 td input.clock.filled{background:#d6f5e4;border-color:#35a874;color:#0b4a2e}
 .timecell .clr{flex:0 0 auto;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0}
 .timecell .clr.off{visibility:hidden}
@@ -85,7 +85,7 @@ main.wrap{padding-top:20px;padding-bottom:56px}
 
 /* ---------- table ---------- */
 .scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:700px}
+table{width:100%;border-collapse:collapse;min-width:760px}
 th{background:var(--bg2);color:var(--accent);text-align:left;font-size:12px;letter-spacing:.08em;padding:13px 12px;white-space:nowrap;font-weight:800;text-transform:uppercase}
 td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 tbody tr:nth-child(even){background:rgba(0,0,0,.12)}
@@ -131,7 +131,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
 
 /* ---------- tablet + phone: every line becomes a card ---------- */
 @media(max-width:899px){
-  .wrap{padding:0 14px}
+  .wrap{padding-left:14px;padding-right:14px}
   .scroll{overflow:visible}
   table,thead,tbody,tr,td{display:block}
   table{min-width:0}
@@ -198,7 +198,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
       <h2><span id="title"></span><span id="count" class="count"></span></h2>
       <div id="uploadBox" class="upload">
         <label class="btn" for="upload">⬆ Upload list</label>
-        <input id="upload" type="file" accept=".xlsx,.csv,.txt">
+        <input id="upload" type="file" accept=".qrp,.xlsx,.csv,.txt">
       </div>
     </div>
     <div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
@@ -324,7 +324,7 @@ const DEFAULT_CONFIG = {
   tabs:[
     {id:'staff',name:'Smyril Line staff',upload:true,add:'none',fields:[
       {key:'name',label:'NAME',type:'text'},{key:'signOn',label:'SIGN ON (ACTUAL TIME)',type:'time'},{key:'signOff',label:'SIGN OFF (ACTUAL TIME)',type:'time'}]},
-    {id:'visitors',name:'Visitor list',upload:false,add:'inline',fields:[
+    {id:'visitors',name:'Visitor list',upload:false,add:'bottom',fields:[
       {key:'name',label:'VISITOR NAME',type:'text'},{key:'company',label:'COMPANY',type:'text'},{key:'crew',label:'CREW MEMBER TO VISIT',type:'text'},
       {key:'department',label:'DEPARTMENT',type:'text'},{key:'card',label:'VISITOR CARD NO.',type:'number'},{key:'signOn',label:'SIGN ON TIME',type:'time'},{key:'signOff',label:'SIGN OFF TIME',type:'time'}]},
     {id:'on',name:'Crew sign on',upload:true,add:'bottom',fields:[
@@ -536,7 +536,7 @@ function makeCell(row, T, f) {
   const x = el('input', {type: 'text', 'aria-label': f.label, autocomplete: 'off', enterkeyhint: 'next'});
   x.value = row.data[f.key] || '';
   if (f.type === 'time') {
-    x.className = 'clock' + (x.value ? ' filled' : ''); x.placeholder = 'Tap for time'; x.inputMode = 'numeric'; x.maxLength = 5;
+    x.className = 'clock' + (x.value ? ' filled' : ''); x.placeholder = 'HH:MM'; x.inputMode = 'numeric'; x.maxLength = 5;
     const clr = el('button', {class: 'clr' + (x.value ? '' : ' off'), type: 'button', title: 'Clear time', 'aria-label': 'Clear time', text: '×'});
     const set = v => { x.value = v; row.data[f.key] = v; x.classList.toggle('filled', !!v); clr.classList.toggle('off', !v); queue(row, T, {[f.key]: v}); flush(); };
     x.addEventListener('click', () => { if (!x.value) set(nowTime()); });
@@ -548,8 +548,8 @@ function makeCell(row, T, f) {
     clr.onclick = () => set('');
     return el('div', {class: 'timecell'}, x, clr);
   }
-  if (f.type === 'number') { x.inputMode = 'numeric'; x.placeholder = f.label; }
-  else x.placeholder = f.label.length > 22 ? f.label.slice(0, 22) + '…' : f.label;
+  if (f.type === 'number') { x.inputMode = 'numeric'; x.placeholder = 'Number'; }
+  else x.placeholder = 'Type here';
   x.addEventListener('input', () => {
     if (f.type === 'number') x.value = x.value.replace(/\D/g, '');
     row.data[f.key] = x.value; queue(row, T, {[f.key]: x.value});
@@ -565,9 +565,10 @@ function render() {
   $('#addRow').classList.toggle('hidden', T.add !== 'bottom');
   $('#addBtn').textContent = '＋ Add line';
   const bits = [];
-  if (T.upload) bits.push(T.add === 'none' ? 'Add entries by uploading a list.' : 'Upload a list or add lines by hand.');
+  if (T.upload) bits.push(T.add === 'none' ? 'Add entries by uploading a list (.QRP, Excel or CSV).' : 'Upload a list (.QRP, Excel or CSV) or add lines by hand.');
   else if (T.add !== 'none') bits.push('Fill in the details by hand.');
-  if (T.add === 'inline') bits.push('＋ adds a line below, − removes it.'); else if (T.add === 'bottom') bits.push('Use “Add line” for extra entries.');
+  if (T.add === 'inline') bits.push('＋ adds a line below, − removes it.');
+  else if (T.add === 'bottom') bits.push(T.upload ? 'Use “Add line” for extra entries.' : 'Press “Add line” for each new line, − removes a line.');
   if (hasTime(T)) bits.push('Tap an empty time box to insert the actual time (24-hour).');
   $('#help').textContent = bits.join(' ');
 
@@ -579,7 +580,10 @@ function render() {
   $('#count').textContent = filled ? '· ' + filled + (filled === 1 ? ' entry' : ' entries') : '';
 
   if (!list.length) {
-    body.append(el('tr', {class: 'msgrow'}, el('td', {class: 'empty', colspan: T.fields.length + 1, text: T.upload ? 'No entries yet – upload a list to begin.' : 'Nothing here yet.'})));
+    const msg = T.upload && T.add === 'bottom' ? 'No entries yet – upload a list or press “＋ Add line” below.'
+      : T.upload ? 'No entries yet – upload a list to begin.'
+      : T.add === 'bottom' ? 'No lines yet – press “＋ Add line” below.' : 'Nothing here yet.';
+    body.append(el('tr', {class: 'msgrow'}, el('td', {class: 'empty', colspan: T.fields.length + 1, text: msg})));
   }
   list.forEach((row, i) => {
     const tr = el('tr');
@@ -611,7 +615,7 @@ async function removeRow(row) {
   snapshot = ''; render(); say('Line removed');
 }
 
-/* ---- upload (CSV / TXT / XLSX) ---- */
+/* ---- upload (QRP / XLSX / CSV / TXT) ---- */
 function parseDelimited(text) {
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   const d = lines[0]?.includes(';') ? ';' : lines[0]?.includes('\t') ? '\t' : ',';
@@ -658,6 +662,79 @@ async function readXlsx(buf) {
   return out;
 }
 const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/* ---- QuickReport (.QRP) reader: takes the text from every report page and rebuilds the table ---- */
+function readQrp(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  const pages = [];
+  for (let i = 0; i + 108 <= u8.length; i++) {
+    if (u8[i] !== 1 || dv.getUint32(i, true) !== 1) continue;            // EMR_HEADER
+    if (dv.getUint32(i + 40, true) !== 0x464D4520) continue;              // ' EMF' signature
+    const size = dv.getUint32(i + 48, true);
+    if (size < 108 || i + size > u8.length) continue;
+    pages.push(emfTexts(buf, i, size));
+    i += size - 1;
+  }
+  if (!pages.length) throw new Error('Could not read this report file. Export the list as Excel or CSV instead');
+  const tables = pages.map(pageToTable).filter(Boolean);
+  if (!tables.length) throw new Error('Could not find the column headings (Crew-No., CrewName, Rank, FireCard) in the report');
+  const head = tables[0].head, hn = head.map(norm), out = [head];
+  for (const t of tables) {
+    const map = t.head.map(h => hn.indexOf(norm(h)));
+    for (const r of t.rows) { const row = head.map(() => ''); r.forEach((v, c) => { if (map[c] >= 0) row[map[c]] = v; }); out.push(row); }
+  }
+  return out;
+}
+function emfTexts(buf, base, size) {
+  const dv = new DataView(buf, base, size), items = [];
+  const u16 = new TextDecoder('utf-16le'), win = new TextDecoder('windows-1252');
+  let pos = 0, align = 0;
+  while (pos + 8 <= size) {
+    const t = dv.getUint32(pos, true), sz = dv.getUint32(pos + 4, true);
+    if (sz < 8 || pos + sz > size) break;
+    if (t === 22 && sz >= 12) align = dv.getUint32(pos + 8, true);        // EMR_SETTEXTALIGN
+    else if ((t === 83 || t === 84) && sz >= 76) {                        // EMR_EXTTEXTOUTA / EMR_EXTTEXTOUTW
+      const x = dv.getInt32(pos + 36, true), y = dv.getInt32(pos + 40, true);
+      const n = dv.getUint32(pos + 44, true), off = dv.getUint32(pos + 48, true), opt = dv.getUint32(pos + 52, true), offDx = dv.getUint32(pos + 72, true);
+      const bytes = t === 84 ? n * 2 : n;
+      if (n > 0 && off + bytes <= sz) {
+        const raw = new Uint8Array(buf, base + pos + off, bytes);
+        const text = (t === 84 ? u16 : win).decode(raw);
+        let w = 0;
+        if (offDx && offDx + n * 4 <= sz) { const step = (opt & 0x2000) ? 2 : 1; for (let k = 0; k < n; k++) w += dv.getInt32(pos + offDx + k * 4 * step, true); } else w = n * 6;
+        const h = align & 6, L = h === 2 ? x - w : h === 6 ? x - w / 2 : x;   // left / right / centre aligned text
+        items.push({text, y, L, anchor: h === 2 ? L + w : h === 6 ? L + w / 2 : L});
+      }
+    }
+    pos += sz;
+  }
+  return items;
+}
+function pageToTable(items) {
+  items = items.filter(i => i.text.trim());
+  const lines = [];
+  for (const it of items.slice().sort((a, b) => a.y - b.y || a.L - b.L)) {
+    const ln = lines.find(l => Math.abs(l.y - it.y) <= 4);
+    if (ln) ln.items.push(it); else lines.push({y: it.y, items: [it]});
+  }
+  const hi = lines.findIndex(l => l.items.length >= 3 && l.items.some(i => ['crewno', 'crewnumber', 'crewname'].includes(norm(i.text))));
+  if (hi < 0) return null;
+  const cols = lines[hi].items.slice().sort((a, b) => a.L - b.L).map(i => ({label: i.text.trim(), start: i.L - 8}));
+  const rows = [];
+  for (const ln of lines.slice(hi + 1)) {
+    const sorted = ln.items.slice().sort((a, b) => a.L - b.L);
+    if (/^total\b/i.test(sorted[0].text.trim())) break;
+    const cells = cols.map(() => []);
+    for (const it of sorted) {
+      let c = 0; cols.forEach((col, k) => { if (it.anchor >= col.start) c = k; });
+      cells[c].push(it.text.trim());
+    }
+    const row = cells.map(a => a.join(' ').replace(/^'+/, '').trim());
+    if (row.some(v => v)) rows.push(row);
+  }
+  return {head: cols.map(c => c.label), rows};
+}
+
 function toEntries(data, T) {
   if (!data.length) return [];
   const df = T.fields.filter(f => f.type !== 'time');
@@ -679,13 +756,14 @@ $('#upload').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
   const T = tabCfg(tab);
   try {
-    const data = /\.xlsx$/i.test(file.name) ? await readXlsx(await file.arrayBuffer()) : parseDelimited(await file.text());
+    const data = /\.qrp$/i.test(file.name) ? readQrp(await file.arrayBuffer())
+      : /\.xlsx$/i.test(file.name) ? await readXlsx(await file.arrayBuffer()) : parseDelimited(await file.text());
     const list = toEntries(data, T);
     if (!list.length) throw new Error('No entries found in the file');
     await settle();
     await api('rows', {method: 'POST', body: JSON.stringify({date: dateEl.value, port: portEl.value, tab: T.id, rows: list})});
     await load(true);
-    say(list.length + ' entries imported');
+    say(list.length + (list.length === 1 ? ' entry' : ' entries') + ' imported');
   } catch (err) { alert('Import failed: ' + err.message); }
   finally { e.target.value = ''; }
 };
@@ -839,7 +917,7 @@ function renderTabs() {
     const addSel = el('select', {}, el('option', {value: 'none', text: 'Not allowed'}), el('option', {value: 'bottom', text: 'Button “Add line” below'}), el('option', {value: 'inline', text: '＋ button on every line'}));
     addSel.value = T.add; addSel.onchange = () => { T.add = addSel.value; markDirty(); };
     body.append(el('div', {class: 'grid', style: 'margin-bottom:16px'},
-      el('label', {class: 'check'}, up, 'Allow uploading a list (Excel / CSV)'),
+      el('label', {class: 'check'}, up, 'Allow uploading a list (QRP / Excel / CSV)'),
       el('div', {class: 'fld'}, el('label', {text: 'Adding lines by hand'}), addSel)));
 
     body.append(el('div', {class: 'lbl', text: 'Fields (columns)'}));
