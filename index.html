@@ -755,33 +755,39 @@ function pageToTable(items) {
 }
 
 /* ---- turn the uploaded sheet into lines for the current menu ---- */
-// Column headings that are understood (English, Danish and Faroese), in addition to the field's own id and name.
-const ALIASES = {
-  name: ['name', 'navn', 'nafn', 'fullname', 'employee', 'crewname', 'visitorname'],
-  title: ['title', 'position', 'stilling', 'starv', 'jobtitle', 'job', 'jobtitel', 'role'],
-  card: ['card', 'cardno', 'cardnumber', 'nr', 'no', 'number', 'kort', 'kortnr', 'kortnummer'],
-  crewNo: ['crewno', 'crewnumber'], rank: ['rank'], fireCard: ['firecard', 'firecardno'],
-};
+// Column headings that mean the same thing (English, Danish, Faroese). A field called "Rank", "Position", "Stilling" or
+// "Title" is filled from a column called "Starv", "Stilling", "Position", "Title" or "Rank", and so on.
+const SYN = [
+  ['name', 'navn', 'nafn', 'fullname', 'employee', 'crewname', 'visitorname'],
+  ['title', 'position', 'stilling', 'starv', 'jobtitle', 'jobtitel', 'role', 'rank'],
+  ['card', 'cardno', 'cardnumber', 'nr', 'no', 'number', 'kort', 'kortnr', 'kortnummer'],
+];
+const ownNames = f => [norm(f.key), norm(f.label), norm(f.label.replace(/\(.*?\)/g, ''))].filter(Boolean);
+const synNames = f => { const own = ownNames(f), out = new Set(); SYN.forEach(g => { if (g.some(x => own.includes(x))) g.forEach(x => out.add(x)); }); return out; };
+const isNameField = f => ownNames(f).some(x => SYN[0].includes(x));
 function matchColumns(head, fields) {
-  const used = new Set();
-  return fields.map(f => {
-    const names = new Set([norm(f.key), norm(f.label), norm(f.label.replace(/\(.*?\)/g, '')), ...(ALIASES[f.key] || [])].filter(Boolean));
-    const i = head.findIndex((h, k) => h && !used.has(k) && names.has(h));
-    if (i >= 0) used.add(i);
-    return i;
+  const used = new Set(), res = fields.map(() => -1);
+  const pass = names => fields.forEach((f, i) => {
+    if (res[i] >= 0) return;
+    const set = names(f);
+    const c = head.findIndex((h, k) => h && !used.has(k) && set.has(h));
+    if (c >= 0) { res[i] = c; used.add(c); }
   });
+  pass(f => new Set(ownNames(f)));   // exact names first
+  pass(synNames);                    // then words that mean the same
+  return res;
 }
 function toEntries(data, T) {
   if (!data.length) return [];
   const df = T.fields.filter(f => f.type !== 'time');
   if (!df.length) throw new Error('This menu has no fields that can be filled from a list');
-  // find the heading row: it may come after a title line, as in the staff list
+  // Find the heading row. It does not have to be the first row: the staff list has a title line above it.
+  const nameIdx = df.findIndex(isNameField);
   let hdr = -1, map = null;
-  for (let r = 0; r < Math.min(data.length, 15); r++) {
+  for (let r = 0; r < Math.min(data.length, 20); r++) {
     const m = matchColumns(data[r].map(norm), df);
-    if (m.filter(i => i >= 0).length >= Math.min(2, df.length)) { hdr = r; map = m; break; }
+    if (m.filter(i => i >= 0).length >= Math.min(2, df.length) || (nameIdx >= 0 && m[nameIdx] >= 0)) { hdr = r; map = m; break; }
   }
-  if (hdr < 0) { const m = matchColumns(data[0].map(norm), df); if (m.some(i => i >= 0)) { hdr = 0; map = m; } }
   const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();     // also removes non-breaking spaces
   const body = (hdr >= 0 ? data.slice(hdr + 1) : data).filter(r => r.some(v => clean(v)));
   return body.map(r => {
