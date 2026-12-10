@@ -327,6 +327,9 @@ const DEFAULT_CONFIG = {
     {id:'visitors',name:'Visitor list',upload:false,add:'bottom',fields:[
       {key:'name',label:'VISITOR NAME',type:'text'},{key:'company',label:'COMPANY',type:'text'},{key:'crew',label:'CREW MEMBER TO VISIT',type:'text'},
       {key:'department',label:'DEPARTMENT',type:'text'},{key:'card',label:'VISITOR CARD NO.',type:'number'},{key:'signOn',label:'SIGN ON TIME',type:'time'},{key:'signOff',label:'SIGN OFF TIME',type:'time'}]},
+    {id:'sailing',name:'Sailing Visitor',upload:false,add:'bottom',fields:[
+      {key:'name',label:'VISITOR NAME',type:'text'},{key:'crew',label:'CREW MEMBER TO VISIT',type:'text'},
+      {key:'card',label:'VISITOR CARD NO.',type:'number'},{key:'signOn',label:'SIGN ON TIME',type:'time'},{key:'signOff',label:'SIGN OFF TIME',type:'time'}]},
     {id:'on',name:'Crew sign on',upload:true,add:'bottom',fields:[
       {key:'crewNo',label:'Crew-No.',type:'text'},{key:'name',label:'CrewName',type:'text'},{key:'rank',label:'Rank',type:'text'},{key:'fireCard',label:'FireCard',type:'text'},{key:'signOn',label:'SIGN ON (ACTUAL TIME)',type:'time'}]},
     {id:'off',name:'Crew sign off',upload:true,add:'bottom',fields:[
@@ -720,6 +723,9 @@ function pageToTable(items) {
   const hi = lines.findIndex(l => l.items.length >= 3 && l.items.some(i => ['crewno', 'crewnumber', 'crewname'].includes(norm(i.text))));
   if (hi < 0) return null;
   const cols = lines[hi].items.slice().sort((a, b) => a.L - b.L).map(i => ({label: i.text.trim(), start: i.L - 8}));
+  // The columns that identify a person (Crew-No. and CrewName). A line without them belongs to the person above it.
+  let idCols = cols.map((c, k) => ['crewno', 'crewnumber', 'crewname'].includes(norm(c.label)) ? k : -1).filter(k => k >= 0);
+  if (!idCols.length) idCols = [0, 1];
   const rows = [];
   for (const ln of lines.slice(hi + 1)) {
     const sorted = ln.items.slice().sort((a, b) => a.L - b.L);
@@ -730,7 +736,13 @@ function pageToTable(items) {
       cells[c].push(it.text.trim());
     }
     const row = cells.map(a => a.join(' ').replace(/^'+/, '').trim());
-    if (row.some(v => v)) rows.push(row);
+    if (!row.some(v => v)) continue;
+    const isContinuation = rows.length && idCols.every(k => !row[k]);
+    if (isContinuation) {
+      // e.g. the FireCard is printed on its own line under the person: put it on that person's row
+      const prev = rows[rows.length - 1];
+      row.forEach((v, k) => { if (v) prev[k] = prev[k] ? prev[k] + ' ' + v : v; });
+    } else rows.push(row);
   }
   return {head: cols.map(c => c.label), rows};
 }
