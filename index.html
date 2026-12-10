@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a2342" id="themeColor">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
 <title>Norrøna ISPS</title>
 <link rel="icon" id="favicon" href="https://www.smyrilline.com/wp-content/themes/lunnar-smyrilline/images/logo.svg">
 <link rel="apple-touch-icon" id="touchIcon" href="https://www.smyrilline.com/wp-content/themes/lunnar-smyrilline/images/logo.svg">
@@ -15,10 +17,11 @@
   --ok:#1f9d63; --bad:#d9525e;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;min-height:100vh;color:var(--text);background:var(--bg);
   background-image:radial-gradient(1100px 520px at 12% -8%,var(--panel) 0,transparent 62%);
   font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
   padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 button,input,select{font:inherit;color:inherit}
 a{color:var(--accent)}
@@ -26,10 +29,10 @@ a{color:var(--accent)}
 .wrap{max-width:1280px;margin:0 auto;padding:0 20px}
 
 /* ---------- header ---------- */
-.top{background:linear-gradient(120deg,var(--bg2),var(--panel2));border-bottom:3px solid var(--accent)}
+.top{background:linear-gradient(120deg,var(--bg2),var(--panel2));border-bottom:3px solid var(--accent);padding-top:env(safe-area-inset-top)}
 .top-in{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px}
 .brand{display:flex;flex-direction:column;gap:7px;align-items:flex-start;min-width:0}
-h1{margin:0;font-size:clamp(20px,4.6vw,34px);letter-spacing:.1em;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+h1{margin:0;font-size:clamp(20px,3.6vw,34px);letter-spacing:.1em;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 h1 b{color:var(--accent)}
 .sub{font-size:13px;letter-spacing:.35em;color:var(--muted);font-weight:700}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:5px 13px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.05em;
@@ -39,7 +42,7 @@ h1 b{color:var(--accent)}
 .pill.online i{background:#3ddc97;box-shadow:0 0 0 3px rgba(61,220,151,.28)}
 
 /* ---------- buttons ---------- */
-.btn{min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:700;transition:filter .15s;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn{min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:700;transition:filter .15s;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;-webkit-appearance:none;appearance:none}
 .btn:hover{filter:brightness(1.18)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.gold{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -48,19 +51,29 @@ h1 b{color:var(--accent)}
 .btn.sq{min-width:44px;width:44px;padding:0;font-size:22px;line-height:1}
 .btn.sm{min-height:36px;min-width:36px;padding:4px 10px;font-size:14px}
 
-/* ---------- form controls ---------- */
+/* ---------- form controls (same look and the same height on desktop, iPad and iPhone) ---------- */
 .inp,td input,select,.fld input,.login input{
-  width:100%;height:46px;background:var(--field);color:var(--field-ink);border:2px solid var(--field-line);border-radius:10px;padding:0 12px;font-size:16px;font-weight:600;min-width:0}
-td input{font-weight:500;text-overflow:ellipsis}
+  display:block;width:100%;height:46px;min-height:46px;margin:0;background-color:var(--field);color:var(--field-ink);border:2px solid var(--field-line);border-radius:10px;padding:0 12px;font-size:16px;line-height:1.2;font-weight:600;min-width:0;text-align:left}
+td input{font-weight:500;text-overflow:ellipsis;min-width:90px}
 input::placeholder{color:#7c8ea6;font-weight:400}
 input:focus,select:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+input[type=text],input[type=password],input[type=number],input[type=date],select{-webkit-appearance:none;appearance:none;border-radius:10px}
 input[type=color]{padding:3px;height:46px;cursor:pointer}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:0 0 auto}
-select{appearance:auto}
-.fld label,.lbl{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted);margin:0 0 6px;text-transform:uppercase}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--accent);flex:0 0 auto}
+/* drop-down arrow that looks the same everywhere (Safari draws its own double-arrow otherwise) */
+select{padding-right:42px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230b1f38' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;background-size:14px 9px}
+/* iPad / iPhone: Safari shows a centred date with its own height, so it is lined up with the other fields here */
+input[type=date]{position:relative;line-height:42px;padding-right:46px}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.3em;display:block}
+input[type=date]::-webkit-datetime-edit{padding:0}
+@supports (-webkit-touch-callout:none){
+  input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%230b1f38' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px 18px}
+}
+.fld{display:flex;flex-direction:column}
+.fld label,.lbl{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted);margin:0 0 6px;text-transform:uppercase;line-height:1.2}
 .timecell{display:flex;gap:6px;align-items:center}
 td input.clock{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.04em;min-width:96px}
-td input.clock.filled{background:#d6f5e4;border-color:#35a874;color:#0b4a2e}
+td input.clock.filled{background-color:#d6f5e4;border-color:#35a874;color:#0b4a2e}
 .timecell .clr{flex:0 0 auto;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0}
 .timecell .clr.off{visibility:hidden}
 
@@ -70,11 +83,12 @@ main.wrap{padding-top:20px;padding-bottom:56px}
 .card>h2,.card>.chead{margin:0}
 .pad{padding:18px 20px}
 .filters{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;padding:18px 20px}
-.filters .fld{flex:0 1 220px;min-width:160px}
-.note{color:var(--muted);font-size:13px;flex:1 1 240px}
+.filters .fld{flex:0 1 230px;min-width:170px}
+.note{color:var(--muted);font-size:13px;flex:1 1 240px;min-width:0}
 
-.tabs{display:flex;gap:6px;margin:20px 0 14px;padding:5px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-.tab{flex:0 0 auto;min-height:44px;border:0;background:transparent;padding:10px 20px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin:20px 0 14px;padding:5px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:44px;border:0;background:transparent;padding:10px 20px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;-webkit-appearance:none;appearance:none}
 .tab:hover{color:var(--text);background:var(--panel2)}
 .tab.active{background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 
@@ -84,14 +98,20 @@ main.wrap{padding-top:20px;padding-bottom:56px}
 .upload input{display:none}
 
 /* ---------- table ---------- */
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:760px}
-th{background:var(--bg2);color:var(--accent);text-align:left;font-size:12px;letter-spacing:.08em;padding:13px 12px;white-space:nowrap;font-weight:800;text-transform:uppercase}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:0}
+th{background:var(--bg2);color:var(--accent);text-align:left;font-size:12px;letter-spacing:.08em;padding:13px 12px;white-space:normal;line-height:1.3;font-weight:800;text-transform:uppercase}
 td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 tbody tr:nth-child(even){background:rgba(0,0,0,.12)}
 td.act{white-space:nowrap;width:1%;text-align:right}
 td.tc{width:1%}
-td.tc .timecell{width:150px}
+td.tc .timecell{width:138px}
+td.tc .timecell .clr.off{display:none}
+td.tc .timecell input{min-width:0}
+td.nm{width:26%}
+td.nm input{min-width:200px}
+td.sm{width:1%}
+td.sm input{min-width:110px}
 td.act .btn+.btn{margin-left:6px}
 .empty{padding:34px 20px;text-align:center;color:var(--muted)}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
@@ -116,12 +136,12 @@ td.act .btn+.btn{margin-left:6px}
 .item{display:flex;gap:8px;align-items:center}
 .item .inp{flex:1 1 auto}
 details.tabcard{border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin-bottom:12px}
-details.tabcard>summary{cursor:pointer;padding:14px 16px;font-weight:800;list-style:none;display:flex;gap:10px;align-items:center;justify-content:space-between}
+details.tabcard>summary{cursor:pointer;padding:14px 16px;font-weight:800;list-style:none;display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:52px}
 details.tabcard>summary::-webkit-details-marker{display:none}
 details.tabcard>summary::after{content:"▾";color:var(--accent);font-size:18px}
 details.tabcard[open]>summary::after{content:"▴"}
 details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
-.fieldrow{display:grid;grid-template-columns:1fr 170px auto;gap:8px;align-items:center;margin-bottom:8px}
+.fieldrow{display:grid;grid-template-columns:1fr 190px auto;gap:8px;align-items:center;margin-bottom:8px}
 .check{display:flex;align-items:center;gap:10px;font-weight:600}
 .savebar{position:sticky;bottom:0;z-index:5;margin-top:10px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--bg2);border-top:3px solid var(--accent);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .savebar .msg{font-size:14px;color:var(--muted)}
@@ -130,37 +150,60 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
 .favprev{width:46px;height:46px;border-radius:10px;border:2px solid var(--field-line);background:#fff;object-fit:contain;padding:4px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .warn{background:#4a2a10;border:1px solid #c98a3a;color:#ffe2bd;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.acts{display:flex;gap:6px}
 
-/* ---------- tablet + phone: every line becomes a card ---------- */
+/* ---------- iPad and other tablets / touch screens ---------- */
+@media (max-width:1180px){
+  /* the menu stays on screen while you scroll a long list */
+  .tabs{position:sticky;top:0;z-index:30;margin-top:16px;box-shadow:0 8px 14px -8px rgba(0,0,0,.55)}
+  .filters{gap:14px}
+  .note{flex-basis:100%;order:3}
+  .filters .fld{flex:1 1 200px;max-width:340px}
+}
+@media (pointer:coarse){
+  .btn{min-height:48px}
+  .btn.sq{min-width:50px;width:50px;height:50px}
+  .btn.sm{min-height:44px;min-width:44px}
+  .tab{min-height:48px;padding:11px 22px;font-size:17px}
+  .inp,td input,select,.fld input,.login input{height:50px;min-height:50px;font-size:17px}
+  input[type=date]{line-height:46px}
+  .timecell .clr{width:44px;height:50px}
+  td{padding:9px 8px}
+  .fieldrow{grid-template-columns:1fr 200px auto}
+}
+
+/* ---------- cards: every line becomes a card when the table would be too tight (decided in JavaScript) ---------- */
+.cards .scroll{overflow:visible}
+.cards table,.cards thead,.cards tbody,.cards tr,.cards td{display:block}
+.cards table{min-width:0}
+.cards thead{display:none}
+.cards tbody tr,.cards tbody tr:nth-child(even){display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 12px;margin:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.cards td{padding:0;border:0}
+.cards td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin-bottom:5px;text-transform:uppercase}
+.cards td.act{grid-column:1/-1;width:auto;text-align:right;display:flex;justify-content:flex-end;gap:8px}
+.cards td.act .btn+.btn{margin-left:0}
+.cards tbody tr.msgrow{display:block;border:0;background:none;margin:0;padding:0}
+.cards td.tc{width:auto}
+.cards td.tc .timecell{width:auto}
+.cards td input,.cards td.nm input{min-width:0}
+.cards td.nm,.cards td.sm{width:auto}
+.cards td.sm input{min-width:0}
+.cards .timecell .clr{width:44px;height:46px}
+.cards .timecell .clr.off{display:none}
 @media(max-width:899px){
   .wrap{padding-left:14px;padding-right:14px}
-  .scroll{overflow:visible}
-  table,thead,tbody,tr,td{display:block}
-  table{min-width:0}
-  thead{display:none}
-  tbody tr,tbody tr:nth-child(even){display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
-  td{padding:0;border:0}
-  td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin-bottom:5px;text-transform:uppercase}
-  td.act{grid-column:1/-1;width:auto;text-align:right;display:flex;justify-content:flex-end;gap:8px}
-  td.act .btn+.btn{margin-left:0}
-  tbody tr.msgrow{display:block;border:0;background:none;margin:0;padding:0}
-  td.tc{width:auto}
-  td.tc .timecell{width:auto}
-  .timecell .clr{width:44px;height:46px}
-  .timecell .clr.off{display:none}
 }
 @media(max-width:560px){
   .top-in{padding-top:14px;padding-bottom:14px}
   .top-actions,.top-actions .btn{width:100%}
-  .filters .fld{flex:1 1 100%}
+  .filters .fld{flex:1 1 100%;max-width:none}
   .panel-head .upload,.panel-head .upload .btn{width:100%}
   .tab{padding:10px 14px}
   .fieldrow{grid-template-columns:1fr;padding-bottom:12px;margin-bottom:12px;border-bottom:1px dashed var(--line)}
   .fieldrow .acts{justify-content:flex-end}
   .savebar .btn{flex:1}
-  tbody tr,tbody tr:nth-child(even){grid-template-columns:1fr}
+  .cards tbody tr,.cards tbody tr:nth-child(even){grid-template-columns:1fr}
 }
-.acts{display:flex;gap:6px}
 </style>
 </head>
 <body>
@@ -181,7 +224,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
     <div class="grow">
       <b>Connect to Cloudflare</b>
       <span id="bannerText">Paste the address of your Cloudflare Worker (for example https://norrona-isps.yourname.workers.dev).</span>
-      <input id="apiUrl" class="inp" style="margin-top:8px" placeholder="https://norrona-isps.yourname.workers.dev" autocomplete="off" spellcheck="false">
+      <input id="apiUrl" class="inp" style="margin-top:8px" placeholder="https://norrona-isps.yourname.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false">
     </div>
     <button id="saveUrl" class="btn gold">Save &amp; connect</button>
   </div>
@@ -197,7 +240,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
 
   <nav class="tabs" id="tabs" aria-label="Menu"></nav>
 
-  <section class="card">
+  <section class="card" id="tableCard">
     <div class="panel-head">
       <h2><span id="title"></span><span id="count" class="count"></span></h2>
       <div id="uploadBox" class="upload">
@@ -242,7 +285,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
         <div class="lbl">Browser tab icon (favicon)</div>
         <div class="row">
           <img id="favPrev" class="favprev" alt="Icon preview">
-          <input id="sFav" class="inp" style="flex:1 1 260px" placeholder="https://… (image address) – or upload a file" spellcheck="false">
+          <input id="sFav" class="inp" style="flex:1 1 260px" placeholder="https://… (image address) – or upload a file" spellcheck="false" autocapitalize="off">
           <label class="btn" for="sFavFile">⬆ Upload icon</label>
           <input id="sFavFile" type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp,image/x-icon" class="hidden">
           <button id="favReset" class="btn" type="button">Default</button>
@@ -291,8 +334,8 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
       <div class="chead">Delete a log</div>
       <div class="pad">
         <div class="row">
-          <div class="fld" style="flex:0 1 200px"><label for="clrDate">Date</label><input id="clrDate" type="date"></div>
-          <div class="fld" style="flex:0 1 200px"><label for="clrPort">Port</label><select id="clrPort"></select></div>
+          <div class="fld" style="flex:0 1 220px"><label for="clrDate">Date</label><input id="clrDate" type="date"></div>
+          <div class="fld" style="flex:0 1 220px"><label for="clrPort">Port</label><select id="clrPort"></select></div>
           <button id="clrGo" class="btn del" style="align-self:flex-end">Delete this log</button>
         </div>
         <div class="help">Deletes every entry of that date and port from the database. This cannot be undone.</div>
@@ -541,13 +584,17 @@ function normTime(v) {
   return String(h).padStart(2, '0') + ':' + m[2];
 }
 function makeCell(row, T, f) {
-  const x = el('input', {type: 'text', 'aria-label': f.label, autocomplete: 'off', enterkeyhint: 'next'});
+  const x = el('input', {type: 'text', 'aria-label': f.label, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'next'});
   x.value = row.data[f.key] || '';
   if (f.type === 'time') {
-    x.className = 'clock' + (x.value ? ' filled' : ''); x.placeholder = 'HH:MM'; x.inputMode = 'numeric'; x.maxLength = 5;
+    x.className = 'clock' + (x.value ? ' filled' : ''); x.placeholder = 'HH:MM'; x.maxLength = 5;
+    // An empty time box does not open the keyboard (iPad / iPhone): a tap just inserts the actual time.
+    // When a time is there, a tap opens the number keyboard so it can be corrected.
+    const kb = () => { x.inputMode = x.value ? 'numeric' : 'none'; };
+    kb();
     const clr = el('button', {class: 'clr' + (x.value ? '' : ' off'), type: 'button', title: 'Clear time', 'aria-label': 'Clear time', text: '×'});
-    const set = v => { x.value = v; row.data[f.key] = v; x.classList.toggle('filled', !!v); clr.classList.toggle('off', !v); queue(row, T, {[f.key]: v}); flush(); };
-    x.addEventListener('click', () => { if (!x.value) set(nowTime()); });
+    const set = v => { x.value = v; row.data[f.key] = v; x.classList.toggle('filled', !!v); clr.classList.toggle('off', !v); kb(); queue(row, T, {[f.key]: v}); flush(); };
+    x.addEventListener('click', () => { if (!x.value) { set(nowTime()); x.blur(); } });
     x.addEventListener('change', () => {
       const n = normTime(x.value);
       if (n === null) { alert('Use 24-hour time, for example 14:35'); x.value = row.data[f.key] || ''; return; }
@@ -557,7 +604,7 @@ function makeCell(row, T, f) {
     return el('div', {class: 'timecell'}, x, clr);
   }
   if (f.type === 'number') { x.inputMode = 'numeric'; x.placeholder = 'Number'; }
-  else x.placeholder = 'Type here';
+  else x.placeholder = cellClass(f) === 'sm' ? 'Type…' : 'Type here';
   x.addEventListener('input', () => {
     if (f.type === 'number') x.value = x.value.replace(/\D/g, '');
     row.data[f.key] = x.value; queue(row, T, {[f.key]: x.value});
@@ -566,8 +613,17 @@ function makeCell(row, T, f) {
   return x;
 }
 
+const SHORT_KEYS = ['card', 'crewNo', 'fireCard'];
+const cellClass = f => f.type === 'time' ? 'tc' : f.key === 'name' ? 'nm' : (SHORT_KEYS.includes(f.key) || f.type === 'number') ? 'sm' : null;
+// Table or cards? A table is used only when every column gets enough room; otherwise each line becomes a card.
+let lastCards = null;
+function wantCards(T) {
+  const need = T.fields.reduce((n, f) => n + (f.type === 'time' ? 168 : f.key === 'name' ? 220 : cellClass(f) === 'sm' ? 128 : 150), 80);
+  return $('#tableCard').clientWidth < need;
+}
 function render() {
   const T = tabCfg(tab); tab = T.id;
+  lastCards = wantCards(T); $('#tableCard').classList.toggle('cards', lastCards);
   $('#title').textContent = T.name.toUpperCase();
   $('#uploadBox').classList.toggle('hidden', !T.upload);
   $('#addRow').classList.toggle('hidden', T.add !== 'bottom');
@@ -595,7 +651,7 @@ function render() {
   }
   list.forEach((row, i) => {
     const tr = el('tr');
-    for (const f of T.fields) tr.append(el('td', {'data-label': f.label, class: f.type === 'time' ? 'tc' : null}, makeCell(row, T, f)));
+    for (const f of T.fields) tr.append(el('td', {'data-label': f.label, class: cellClass(f)}, makeCell(row, T, f)));
     const act = el('td', {class: 'act'});
     if (T.add === 'inline') act.append(el('button', {class: 'btn add sq', type: 'button', title: 'Add a line below', 'aria-label': 'Add a line below', text: '+', onclick: () => addRow(i)}));
     act.append(el('button', {class: 'btn del sq', type: 'button', title: 'Remove this line', 'aria-label': 'Remove this line', text: '−', onclick: () => removeRow(row)}));
@@ -1077,6 +1133,10 @@ async function route() {
   render(); await load(true); schedulePoll();
 }
 window.addEventListener('hashchange', route);
+let resizeT = null;
+const relayout = () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (!isSettings() && !isEditing() && wantCards(tabCfg(tab)) !== lastCards) render(); }, 150); };
+window.addEventListener('resize', relayout);
+window.addEventListener('orientationchange', relayout);
 
 applyConfig(CFG);
 render();
