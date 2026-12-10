@@ -51,7 +51,7 @@ h1 b{color:var(--accent)}
 /* ---------- form controls ---------- */
 .inp,td input,select,.fld input,.login input{
   width:100%;height:46px;background:var(--field);color:var(--field-ink);border:2px solid var(--field-line);border-radius:10px;padding:0 12px;font-size:16px;font-weight:600;min-width:0}
-td input{font-weight:500}
+td input{font-weight:500;text-overflow:ellipsis}
 input::placeholder{color:#7c8ea6;font-weight:400}
 input:focus,select:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
 input[type=color]{padding:3px;height:46px;cursor:pointer}
@@ -90,6 +90,8 @@ th{background:var(--bg2);color:var(--accent);text-align:left;font-size:12px;lett
 td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 tbody tr:nth-child(even){background:rgba(0,0,0,.12)}
 td.act{white-space:nowrap;width:1%;text-align:right}
+td.tc{width:1%}
+td.tc .timecell{width:150px}
 td.act .btn+.btn{margin-left:6px}
 .empty{padding:34px 20px;text-align:center;color:var(--muted)}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
@@ -142,6 +144,8 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
   td.act{grid-column:1/-1;width:auto;text-align:right;display:flex;justify-content:flex-end;gap:8px}
   td.act .btn+.btn{margin-left:0}
   tbody tr.msgrow{display:block;border:0;background:none;margin:0;padding:0}
+  td.tc{width:auto}
+  td.tc .timecell{width:auto}
   .timecell .clr{width:44px;height:46px}
   .timecell .clr.off{display:none}
 }
@@ -323,7 +327,8 @@ const DEFAULT_CONFIG = {
   favicon:DEFAULT_FAVICON, theme:{bg:'#0a2342', accent:'#e9b949'},
   tabs:[
     {id:'staff',name:'Smyril Line staff',upload:true,add:'none',fields:[
-      {key:'name',label:'NAME',type:'text'},{key:'signOn',label:'SIGN ON (ACTUAL TIME)',type:'time'},{key:'signOff',label:'SIGN OFF (ACTUAL TIME)',type:'time'}]},
+      {key:'name',label:'NAME',type:'text'},{key:'title',label:'POSITION',type:'text'},{key:'card',label:'CARD NO.',type:'text'},
+      {key:'signOn',label:'SIGN ON (ACTUAL TIME)',type:'time'},{key:'signOff',label:'SIGN OFF (ACTUAL TIME)',type:'time'}]},
     {id:'visitors',name:'Visitor list',upload:false,add:'bottom',fields:[
       {key:'name',label:'VISITOR NAME',type:'text'},{key:'company',label:'COMPANY',type:'text'},{key:'crew',label:'CREW MEMBER TO VISIT',type:'text'},
       {key:'department',label:'DEPARTMENT',type:'text'},{key:'card',label:'VISITOR CARD NO.',type:'number'},{key:'signOn',label:'SIGN ON TIME',type:'time'},{key:'signOff',label:'SIGN OFF TIME',type:'time'}]},
@@ -590,7 +595,7 @@ function render() {
   }
   list.forEach((row, i) => {
     const tr = el('tr');
-    for (const f of T.fields) tr.append(el('td', {'data-label': f.label}, makeCell(row, T, f)));
+    for (const f of T.fields) tr.append(el('td', {'data-label': f.label, class: f.type === 'time' ? 'tc' : null}, makeCell(row, T, f)));
     const act = el('td', {class: 'act'});
     if (T.add === 'inline') act.append(el('button', {class: 'btn add sq', type: 'button', title: 'Add a line below', 'aria-label': 'Add a line below', text: '+', onclick: () => addRow(i)}));
     act.append(el('button', {class: 'btn del sq', type: 'button', title: 'Remove this line', 'aria-label': 'Remove this line', text: '−', onclick: () => removeRow(row)}));
@@ -647,9 +652,11 @@ async function readXlsx(buf) {
     return new TextDecoder().decode(await new Response(stream).arrayBuffer());
   };
   const parse = s => new DOMParser().parseFromString(s, 'application/xml');
+  // text of a shared string / inline string; skips phonetic hints (<rPh>) so names are not duplicated
+  const textOf = si => [...si.getElementsByTagName('t')].filter(t => !t.parentNode || t.parentNode.nodeName !== 'rPh').map(t => t.textContent).join('');
   const shared = [];
   const ss = await get('xl/sharedStrings.xml');
-  if (ss) for (const si of parse(ss).getElementsByTagName('si')) shared.push([...si.getElementsByTagName('t')].map(t => t.textContent).join(''));
+  if (ss) for (const si of parse(ss).getElementsByTagName('si')) shared.push(textOf(si));
   const sheet = Object.keys(entries).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)))[0];
   if (!sheet) throw new Error('No worksheet found');
   const out = [];
@@ -658,7 +665,7 @@ async function readXlsx(buf) {
     for (const c of r.getElementsByTagName('c')) {
       const col = c.getAttribute('r').replace(/\d+/g, '').split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
       const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0]?.textContent ?? '';
-      row[col] = t === 's' ? (shared[+v] ?? '') : t === 'inlineStr' ? [...c.getElementsByTagName('t')].map(x => x.textContent).join('') : v;
+      row[col] = t === 's' ? (shared[+v] ?? '') : t === 'inlineStr' ? textOf(c) : v;
     }
     out.push(Array.from(row, x => x ?? ''));
   }
@@ -747,22 +754,41 @@ function pageToTable(items) {
   return {head: cols.map(c => c.label), rows};
 }
 
+/* ---- turn the uploaded sheet into lines for the current menu ---- */
+// Column headings that are understood (English, Danish and Faroese), in addition to the field's own id and name.
+const ALIASES = {
+  name: ['name', 'navn', 'nafn', 'fullname', 'employee', 'crewname', 'visitorname'],
+  title: ['title', 'position', 'stilling', 'starv', 'jobtitle', 'job', 'jobtitel', 'role'],
+  card: ['card', 'cardno', 'cardnumber', 'nr', 'no', 'number', 'kort', 'kortnr', 'kortnummer'],
+  crewNo: ['crewno', 'crewnumber'], rank: ['rank'], fireCard: ['firecard', 'firecardno'],
+};
+function matchColumns(head, fields) {
+  const used = new Set();
+  return fields.map(f => {
+    const names = new Set([norm(f.key), norm(f.label), norm(f.label.replace(/\(.*?\)/g, '')), ...(ALIASES[f.key] || [])].filter(Boolean));
+    const i = head.findIndex((h, k) => h && !used.has(k) && names.has(h));
+    if (i >= 0) used.add(i);
+    return i;
+  });
+}
 function toEntries(data, T) {
   if (!data.length) return [];
   const df = T.fields.filter(f => f.type !== 'time');
   if (!df.length) throw new Error('This menu has no fields that can be filled from a list');
-  const head = data[0].map(norm);
-  const nameField = df.find(f => /name|navn/i.test(f.key + ' ' + f.label));
-  const NAMES = ['name', 'navn', 'fullname', 'employee', 'crewname', 'visitorname'];
-  const colFor = f => head.findIndex(h => h && (h === norm(f.key) || h === norm(f.label) || h === norm(f.label.replace(/\(.*?\)/g, '')) || (f === nameField && NAMES.includes(h))));
-  const map = df.map(colFor);
-  const hasHeader = map.some(i => i >= 0);
-  const body = (hasHeader ? data.slice(1) : data).filter(r => r.some(v => String(v ?? '').trim()));
+  // find the heading row: it may come after a title line, as in the staff list
+  let hdr = -1, map = null;
+  for (let r = 0; r < Math.min(data.length, 15); r++) {
+    const m = matchColumns(data[r].map(norm), df);
+    if (m.filter(i => i >= 0).length >= Math.min(2, df.length)) { hdr = r; map = m; break; }
+  }
+  if (hdr < 0) { const m = matchColumns(data[0].map(norm), df); if (m.some(i => i >= 0)) { hdr = 0; map = m; } }
+  const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();     // also removes non-breaking spaces
+  const body = (hdr >= 0 ? data.slice(hdr + 1) : data).filter(r => r.some(v => clean(v)));
   return body.map(r => {
     const o = {};
-    df.forEach((f, i) => { const c = hasHeader ? map[i] : i; if (c >= 0 && r[c] != null) o[f.key] = String(r[c]).trim(); });
+    df.forEach((f, i) => { const c = hdr >= 0 ? map[i] : i; if (c >= 0 && r[c] != null && clean(r[c])) o[f.key] = clean(r[c]); });
     return o;
-  }).filter(o => Object.values(o).some(v => v));
+  }).filter(o => Object.keys(o).length);
 }
 $('#upload').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
