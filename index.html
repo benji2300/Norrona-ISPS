@@ -274,7 +274,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
     <div class="sub" id="sub">ISPS</div>
   </div>
   <div class="top-actions" id="topActions">
-    <button id="download" class="btn gold">⬇ Download log</button>
+    <button id="download" class="btn gold" title="Excel file with the current lists and an Activity log of every sign on / sign off">⬇ Download log</button>
   </div>
 </div></header>
 
@@ -384,7 +384,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
     <section class="card">
       <div class="chead">Keeping logs</div>
       <div class="pad grid">
-        <div class="fld"><label for="sRet">Keep a log after it was downloaded (days)</label><input id="sRet" type="number" min="1" max="3650" inputmode="numeric"><div class="help">The day's log is deleted automatically this many days after its first download.</div></div>
+        <div class="fld"><label for="sRet">Keep a log after it was downloaded (days)</label><input id="sRet" type="number" min="1" max="3650" inputmode="numeric"><div class="help">The day's log (and its activity history) is deleted automatically this many days after its first download.</div></div>
         <div class="fld"><label for="sPurge">Delete logs never downloaded after (days)</label><input id="sPurge" type="number" min="0" max="3650" inputmode="numeric"><div class="help">0 = never. Otherwise logs older than this many days are deleted even if nobody downloaded them.</div></div>
       </div>
     </section>
@@ -416,7 +416,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
           <div class="fld" style="flex:0 1 220px"><label for="clrPort">Port</label><select id="clrPort"></select></div>
           <button id="clrGo" class="btn del" style="align-self:flex-end">Delete this log</button>
         </div>
-        <div class="help">Deletes every entry of that date and port from the database. This cannot be undone.</div>
+        <div class="help">Deletes every entry and all activity history of that date and port from the database. This cannot be undone.</div>
       </div>
     </section>
 
@@ -578,8 +578,8 @@ async function api(path, opts = {}) {
 const dateEl = $('#date'), portEl = $('#port');
 dateEl.value = fmtDate(new Date());
 let tab = null, rows = {}, snapshot = '';
-const pending = new Map();
-let flushTimer = null, flushing = false, failures = 0, pollTimer = null;
+const pending = new Map(), lastKey = new Map();
+let seq = 0, flushTimer = null, flushing = false, failures = 0, pollTimer = null;
 let writeStamp = 0;                       // time of the latest save / delete, so an older poll answer never overwrites it
 
 const tabCfg = id => CFG.tabs.find(t => t.id === id) || CFG.tabs[0];
@@ -647,26 +647,39 @@ function schedulePoll() {
   pollTimer = setTimeout(async () => { if (!isSettings()) await load(false); schedulePoll(); }, wait);
 }
 
-/* ---- saving ---- */
-function queue(row, T, fields) {
-  const p = pending.get(row.id) || {date: dateEl.value, port: portEl.value, tab: T.id, position: row.position, fields: {}};
-  Object.assign(p.fields, fields); pending.set(row.id, p); row.virtual = false;
+/* ---- saving ----
+   Every change is queued as an operation. Changes to the same line are joined only when they have the same "reason",
+   so the Worker can tell a scan from a typed time from the automatic reset and write the right history entry.
+   reason:  'manual' (typed / tapped)  ·  'scan'  ·  'removed' (time removed after "Are you sure?")  ·  'reset' (automatic clear, not recorded) */
+function queue(row, T, fields, reason = 'manual') {
+  const k = lastKey.get(row.id);
+  let p = k !== undefined ? pending.get(k) : null;
+  if (!p || p.reason !== reason || p.tab !== T.id) {
+    p = {id: row.id, date: dateEl.value, port: portEl.value, tab: T.id, position: row.position, fields: {}, reason};
+    const key = ++seq; pending.set(key, p); lastKey.set(row.id, key);
+  }
+  Object.assign(p.fields, fields); row.virtual = false;
   clearTimeout(flushTimer); flushTimer = setTimeout(flush, 600);
 }
 async function flush() {
   if (flushing) return;
   clearTimeout(flushTimer); flushing = true;
+  let guard = 0;
   try {
-    for (const [id, p] of [...pending]) {
+    while (pending.size && guard++ < 1000) {
+      const [key, p] = pending.entries().next().value;
       const sent = {...p.fields};
-      await api('row', {method:'POST', body: JSON.stringify({date: p.date, port: p.port, tab: p.tab, id, position: p.position, fields: sent})});
+      await api('row', {method:'POST', body: JSON.stringify({date: p.date, port: p.port, tab: p.tab, id: p.id, position: p.position, fields: sent, reason: p.reason})});
       writeStamp = Date.now();
-      const cur = pending.get(id);
-      if (cur) { for (const f of Object.keys(sent)) if (cur.fields[f] === sent[f]) delete cur.fields[f]; if (!Object.keys(cur.fields).length) pending.delete(id); }
+      const cur = pending.get(key);
+      if (cur) {
+        for (const f of Object.keys(sent)) if (cur.fields[f] === sent[f]) delete cur.fields[f];
+        if (!Object.keys(cur.fields).length) { pending.delete(key); if (lastKey.get(p.id) === key) lastKey.delete(p.id); }
+      }
     }
     say('Saved · ' + new Date().toLocaleTimeString('en-GB'));
   } catch (e) {
-    if (e.status === 400) { pending.clear(); say('Not saved: ' + e.message, true); load(true); }
+    if (e.status === 400) { pending.clear(); lastKey.clear(); say('Not saved: ' + e.message, true); load(true); }
     else { say('Not saved yet – retrying (' + e.message + ')', true); flushTimer = setTimeout(flush, 5000); }
   } finally { flushing = false; }
 }
@@ -694,7 +707,7 @@ function makeCell(row, T, f) {
     const kb = () => { x.inputMode = x.value ? 'numeric' : 'none'; };
     kb();
     const clr = el('button', {class: 'clr' + (x.value ? '' : ' off'), type: 'button', title: 'Clear time', 'aria-label': 'Clear time', text: '×'});
-    const set = v => { x.value = v; row.data[f.key] = v; x.classList.toggle('filled', !!v); clr.classList.toggle('off', !v); kb(); queue(row, T, {[f.key]: v}); flush(); refreshRow(row); updateScanBar(); };
+    const set = v => { x.value = v; row.data[f.key] = v; x.classList.toggle('filled', !!v); clr.classList.toggle('off', !v); kb(); queue(row, T, {[f.key]: v}, 'manual'); flush(); refreshRow(row); updateScanBar(); };
     x.addEventListener('click', () => { if (!x.value) { set(nowTime()); x.blur(); } });
     x.addEventListener('change', () => {
       const n = normTime(x.value);
@@ -831,7 +844,7 @@ function addRow(after) {
 async function removeRow(row) {
   if (!confirm('Remove this line?')) return;
   const T = tabCfg(tab);
-  pending.delete(row.id);
+  pending.forEach((p, k) => { if (p.id === row.id) pending.delete(k); }); lastKey.delete(row.id);
   if (!row.virtual) {
     try { await api('row?id=' + encodeURIComponent(row.id), {method: 'DELETE'}); writeStamp = Date.now(); }
     catch (e) { say('Could not remove the line: ' + e.message, true); return; }
@@ -845,7 +858,7 @@ async function removeRow(row) {
 $('#clearList').onclick = async () => {
   const T = tabCfg(tab), list = (rows[T.id] || []).filter(r => !r.virtual);
   if (!list.length) return;
-  if (!confirm('Remove ALL ' + list.length + ' lines in “' + T.name + '” for ' + dateEl.value + ' · ' + portEl.value + '?\n\nThis cannot be undone.')) { ensureSink(); return; }
+  if (!confirm('Remove ALL ' + list.length + ' lines in “' + T.name + '” for ' + dateEl.value + ' · ' + portEl.value + '?\n\nThe activity history of these lines is kept in the downloaded log.\nThis cannot be undone.')) { ensureSink(); return; }
   await settle();
   const btn = $('#clearList'); btn.disabled = true;
   const ids = list.map(r => r.id); let done = 0, failed = 0;
@@ -940,7 +953,7 @@ function updateScanBar() {
   if (SC.mode === 'toggle') {
     const out = people.filter(r => has(r.data[SC.offKey]) && !has(r.data[SC.onKey])).length;
     $('#scanCount').textContent = out + ' of ' + people.length + ' off the ship';
-    $('#scanHint').textContent = '1st scan = SIGN OFF, next scan = SIGN ON. The row then resets by itself.';
+    $('#scanHint').textContent = '1st scan = SIGN OFF, next scan = SIGN ON. The row then resets by itself. Every scan is kept in the Activity log.';
   } else {
     const done = people.filter(r => has(r.data[SC.timeKey])).length;
     $('#scanCount').textContent = done + ' of ' + people.length + ' ' + SC.label;
@@ -1030,7 +1043,7 @@ function handleScan(digits, time) {
     return;
   }
   lastScanAt.set(row.id, t);
-  row.data[SC.timeKey] = time; queue(row, T, {[SC.timeKey]: time}); flush();
+  row.data[SC.timeKey] = time; queue(row, T, {[SC.timeKey]: time}, 'scan'); flush();
   render(); highlight(row.id);
   showSigned(kind, name, time, code, null);
 }
@@ -1041,19 +1054,20 @@ function toggleScan(T, SC, row, name, code, time) {
   if (t - prev < REPEAT_MS) { showResult('warn', '⚠', name + ' was just scanned', 'Ignored – wait a moment before scanning the same card again.'); highlight(row.id); return; }
   lastScanAt.set(row.id, t);
   const off = String(row.data[SC.offKey] || '').trim(), on = String(row.data[SC.onKey] || '').trim();
-  if (off && on) {                                          // leftover from an earlier trip: start a new one
-    row.data[SC.onKey] = ''; row.data[SC.offKey] = time;
-    queue(row, T, {[SC.onKey]: '', [SC.offKey]: time}); flush(); render(); highlight(row.id);
+  if (off && on) {                                          // leftover from an earlier trip: clear it (not an event), then start a new one
+    row.data[SC.onKey] = ''; row.data[SC.offKey] = '';
+    queue(row, T, {[SC.onKey]: '', [SC.offKey]: ''}, 'reset');
+    row.data[SC.offKey] = time; queue(row, T, {[SC.offKey]: time}, 'scan'); flush(); render(); highlight(row.id);
     showSigned('off', name, time, code, 'the earlier times were cleared.');
     return;
   }
   if (!off) {
-    row.data[SC.offKey] = time; queue(row, T, {[SC.offKey]: time}); flush(); render(); highlight(row.id);
+    row.data[SC.offKey] = time; queue(row, T, {[SC.offKey]: time}, 'scan'); flush(); render(); highlight(row.id);
     if (!on) { showSigned('off', name, time, code, 'scan again when back on board.'); return; }
     showSigned('off', name, time, code, 'had a sign-on time, both are filled so the row resets.');
     scheduleReset(row.id, T.id, SC, time, on); return;
   }
-  row.data[SC.onKey] = time; queue(row, T, {[SC.onKey]: time}); flush(); render(); highlight(row.id);
+  row.data[SC.onKey] = time; queue(row, T, {[SC.onKey]: time}, 'scan'); flush(); render(); highlight(row.id);
   showSigned('on', name, time, code, 'off ' + off + ' · on ' + time + ' – the row resets by itself.');
   scheduleReset(row.id, T.id, SC, off, time);
 }
@@ -1063,7 +1077,7 @@ function scheduleReset(id, tabId, SC, offVal, onVal) {
     if (!row || T.id !== tabId) return;
     if (row.data[SC.offKey] !== offVal || row.data[SC.onKey] !== onVal) return;   // changed meanwhile – leave it
     row.data[SC.offKey] = ''; row.data[SC.onKey] = '';
-    queue(row, T, {[SC.offKey]: '', [SC.onKey]: ''}); flush();
+    queue(row, T, {[SC.offKey]: '', [SC.onKey]: ''}, 'reset'); flush();            // the history already has both scans
     if (tab === tabId && !isEditing() && !dlgOpen()) render();
   }, RESET_MS);
 }
@@ -1109,13 +1123,13 @@ $('#dlgOk').onclick = () => {
     const list = rows[T.id] || (rows[T.id] = []), last = list[list.length - 1];
     const f = SC.mode === 'toggle' ? SC.offKey : SC.timeKey;
     const row = {id: uuid(), position: last ? last.position + 1 : 1, data: {[SC.idKey]: u.digits, [f]: u.time}};
-    list.push(row); queue(row, T, {[SC.idKey]: u.digits, [f]: u.time}); flush(); lastScanAt.set(row.id, Date.now());
+    list.push(row); queue(row, T, {[SC.idKey]: u.digits, [f]: u.time}, 'scan'); flush(); lastScanAt.set(row.id, Date.now());
     render(); highlight(row.id);
     showSigned(SC.mode === 'on' ? 'on' : 'off', 'C' + u.digits, u.time, 'added as a new line', 'fill in the name when there is time.');
   } else if (u.type === 'remove') {
     const row = (rows[u.tabId] || []).find(r => r.id === u.rowId), T2 = tabCfg(u.tabId);
     if (row && String(row.data[u.timeKey] || '').trim() === u.old) {
-      row.data[u.timeKey] = ''; queue(row, T2, {[u.timeKey]: ''}); flush(); lastScanAt.delete(row.id);
+      row.data[u.timeKey] = ''; queue(row, T2, {[u.timeKey]: ''}, 'removed'); flush(); lastScanAt.delete(row.id);
       render(); highlight(row.id);
       showResult('warn', '↺', u.name + ' · ' + u.what + ' removed', 'C' + u.digits + ' – the time ' + u.old + ' was removed. Scan again to register.', 'warn');
     } else showResult('warn', '⚠', u.name, 'The time was already changed by someone else – nothing removed.');
@@ -1396,22 +1410,25 @@ function zipStore(files) {
   return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 const xe = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-function sheetXml(aoa, widths) {
+function sheetXml(aoa, widths, filter, freeze) {
   const cells = (r, ri) => r.map((v, ci) => v === '' || v == null ? '' :
     `<c r="${String.fromCharCode(65 + ci)}${ri + 1}" t="inlineStr"${ri === 2 || (ri === 0 && ci % 2 === 0) ? ' s="1"' : ''}><is><t xml:space="preserve">${xe(v)}</t></is></c>`).join('');
-  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>' +
+  const views = freeze ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${freeze}" topLeftCell="A${freeze + 1}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A${freeze + 1}" sqref="A${freeze + 1}"/></sheetView></sheetViews>` : '';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + views + '<cols>' +
     widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols><sheetData>' +
-    aoa.map((r, ri) => `<row r="${ri + 1}">${cells(r, ri)}</row>`).join('') + '</sheetData></worksheet>';
+    aoa.map((r, ri) => `<row r="${ri + 1}">${cells(r, ri)}</row>`).join('') + '</sheetData>' +
+    (filter ? `<autoFilter ref="${filter}"/>` : '') + '</worksheet>';
 }
 function buildXlsx(sheets) {
   const enc = new TextEncoder(), f = (name, text) => ({name, data: enc.encode(text)}), H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   return zipStore([
     f('[Content_Types].xml', H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>'),
     f('_rels/.rels', H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'),
-    f('xl/workbook.xml', H + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => `<sheet name="${xe(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>'),
+    f('xl/workbook.xml', H + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => `<sheet name="${xe(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets>' +
+      (sheets.some(s => s.filter) ? '<definedNames>' + sheets.map((s, i) => s.filter ? `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(s.name).replace(/'/g, "''")}'!${s.filter.replace(/([A-Z]+)(\d+)/g, '$$$1$$$2')}</definedName>` : '').join('') + '</definedNames>' : '') + '</workbook>'),
     f('xl/_rels/workbook.xml.rels', H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`),
     f('xl/styles.xml', H + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'),
-    ...sheets.map((s, i) => f(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s.aoa, s.widths))),
+    ...sheets.map((s, i) => f(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s.aoa, s.widths, s.filter, s.freeze))),
   ]);
 }
 function sheetName(name, used) {
@@ -1419,23 +1436,93 @@ function sheetName(name, used) {
   let base = n, k = 2; while (used.has(n.toLowerCase())) { n = base.slice(0, 28) + ' ' + k++; }
   used.add(n.toLowerCase()); return n;
 }
+
+/* ---- the Activity log: every time that was set, changed or removed ---- */
+const p2 = n => String(n).padStart(2, '0');
+const stamp = ms => { const d = new Date(ms); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); };
+function evFields(ev) {                       // field, menu and wording of one event, using the current settings when the menu still exists
+  const T = CFG.tabs.find(t => t.id === ev.tab), f = T && T.fields.find(x => x.key === ev.key);
+  const kind = f ? (isOffF(f) ? 'off' : isOnF(f) ? 'on' : 'time') : ev.kind;
+  return {T, f, kind, menu: T ? T.name : ev.tab, short: kind === 'off' ? 'OFF' : kind === 'on' ? 'ON' : (f ? f.label : ev.label || 'TIME')};
+}
+function evTitle(ev, kind, short) {
+  const nm = kind === 'off' ? 'Sign off' : kind === 'on' ? 'Sign on' : short;
+  if (ev.type === 'set') return kind === 'off' ? 'Signed off' : kind === 'on' ? 'Signed on' : nm + ' set';
+  if (ev.type === 'changed') return nm + ' time changed';
+  return nm + ' time removed';
+}
+function evShort(ev, short) {                 // used in the ACTIVITY column of each menu: "OFF 10:02 · ON 11:40"
+  if (ev.type === 'set') return short + ' ' + ev.newValue;
+  if (ev.type === 'changed') return short + ' ' + ev.newValue + ' (corrected from ' + ev.oldValue + ')';
+  return short + ' ' + ev.oldValue + ' removed';
+}
+function buildHistory(log) {
+  const byRow = new Map(log.rows.map(r => [r.id, r]));
+  const evs = (log.events || []).slice().sort((a, b) => a.at - b.at);
+  // times that are on the list now, but were entered before the history was switched on: show them too, marked as such
+  const seen = new Set(evs.filter(e => e.type !== 'removed').map(e => e.rowId + '|' + e.key + '|' + e.newValue));
+  const old = [];
+  for (const r of log.rows) {
+    const T = CFG.tabs.find(t => t.id === r.tab); if (!T) continue;
+    for (const f of T.fields) if (f.type === 'time' && has(r.data[f.key]) && !seen.has(r.id + '|' + f.key + '|' + r.data[f.key])) {
+      const nf = T.fields.find(x => x.key === 'name') || T.fields.find(x => /name/.test(norm(x.label)));
+      old.push({at: null, tab: r.tab, rowId: r.id, key: f.key, label: f.label, kind: isOffF(f) ? 'off' : isOnF(f) ? 'on' : 'time', type: 'set', oldValue: '', newValue: r.data[f.key], who: nf ? r.data[nf.key] || '' : '', ident: r.data.crewNo || r.data.card || '', before: true});
+    }
+  }
+  return {byRow, evs, old};
+}
+function whoIs(ev, byRow) {                   // the name in the list now (it may have been typed after the scan), otherwise the name the event was saved with
+  const r = byRow.get(ev.rowId), T = CFG.tabs.find(t => t.id === ev.tab);
+  const nf = T && (T.fields.find(f => f.key === 'name') || T.fields.find(f => /name/.test(norm(f.label))));
+  const name = (r && nf && sq(r.data[nf.key])) || ev.who || '';
+  const ident = (r && (r.data.crewNo || r.data.card)) || ev.ident || '';
+  return [name, ident];
+}
+
 $('#download').onclick = async () => {
   const code = prompt('Enter the download code:');
   if (code === null) { setTimeout(ensureSink, 0); return; }
   try {
     await settle();
     const log = await api('export', {method: 'POST', body: JSON.stringify({date: dateEl.value, port: portEl.value, code})});
-    const used = new Set();
-    const sheets = CFG.tabs.map(T => {
-      const data = log.rows.filter(r => r.tab === T.id && Object.values(r.data).some(v => String(v ?? '').trim())).map(r => T.fields.map(f => r.data[f.key] || ''));
-      return {name: sheetName(T.name, used), widths: T.fields.map(() => 24), aoa: [['Date', dateEl.value, 'Port', portEl.value], [], T.fields.map(f => f.label), ...data]};
-    });
+    const H = buildHistory(log), used = new Set(), sheets = [];
+
+    // 1) one sheet with everything that happened, in time order
+    const SRC = {};
+    const act = [];
+    const when = ev => ev.at || new Date(dateEl.value + 'T' + (ev.newValue || '00:00') + ':00').getTime();      // old entries without a recorded moment are placed by their time
+    const all = [...H.evs, ...H.old].map((ev, i) => ({ev, i})).sort((x, y) => when(x.ev) - when(y.ev) || x.i - y.i).map(x => x.ev);
+    for (const ev of all) {
+      const F = evFields(ev), [name, ident] = whoIs(ev, H.byRow);
+      act.push([ev.at ? stamp(ev.at) : '', F.menu, name, ident, ev.before ? (F.kind === 'off' ? 'Signed off' : F.kind === 'on' ? 'Signed on' : F.short + ' set') : evTitle(ev, F.kind, F.short),
+        ev.type === 'removed' ? '' : ev.newValue, ev.type === 'set' ? '' : ev.oldValue, ev.before ? 'Entered before the history was switched on' : '']);
+    }
+    const head = ['RECORDED', 'MENU', 'NAME', 'CREW-NO. / CARD', 'EVENT', 'TIME', 'EARLIER TIME', 'NOTE'];
+    sheets.push({name: sheetName('Activity log', used), widths: [21, 20, 30, 16, 22, 9, 13, 34],
+      aoa: [['Date', dateEl.value, 'Port', portEl.value, '', '', '', ''], [], head, ...act], filter: 'A3:H' + (3 + Math.max(1, act.length)), freeze: 3});
+
+    // 2) one sheet per menu, as before, plus an ACTIVITY column with every time of that person
+    const byRowEv = new Map();
+    for (const ev of [...H.evs, ...H.old]) { if (!byRowEv.has(ev.rowId)) byRowEv.set(ev.rowId, []); byRowEv.get(ev.rowId).push(ev); }
+    for (const T of CFG.tabs) {
+      const timed = T.fields.some(f => f.type === 'time');
+      const list = log.rows.filter(r => r.tab === T.id && Object.values(r.data).some(v => String(v ?? '').trim()));
+      const data = list.map(r => {
+        const vals = T.fields.map(f => r.data[f.key] || '');
+        if (timed) vals.push((byRowEv.get(r.id) || []).map(ev => { const F = evFields(ev); return evShort(ev, F.short) + (ev.before ? ' (before history)' : ''); }).join(' · '));
+        return vals;
+      });
+      const labels = T.fields.map(f => f.label); if (timed) labels.push('ACTIVITY (every time, in order)');
+      sheets.push({name: sheetName(T.name, used), widths: [...T.fields.map(() => 24), ...(timed ? [70] : [])],
+        aoa: [['Date', dateEl.value, 'Port', portEl.value], [], labels, ...data]});
+    }
+
     const a = document.createElement('a');
     a.href = URL.createObjectURL(buildXlsx(sheets));
     a.download = 'Norrona_ISPS_' + dateEl.value + '_' + portEl.value.replace(/[^a-zA-Z0-9]/g, '_') + '.xlsx';
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    say('Log downloaded – it will be deleted ' + CFG.retentionDays + ' day' + (CFG.retentionDays === 1 ? '' : 's') + ' after the first download');
+    say('Log downloaded (' + act.length + ' activity line' + (act.length === 1 ? '' : 's') + ') – it will be deleted ' + CFG.retentionDays + ' day' + (CFG.retentionDays === 1 ? '' : 's') + ' after the first download');
   } catch (err) { alert(err.status === 403 ? 'Incorrect code.' : 'Download failed: ' + err.message); }
   setTimeout(ensureSink, 0);
 };
@@ -1622,7 +1709,7 @@ $('#saveAll').onclick = async () => {
 $('#clrGo').onclick = async () => {
   const date = $('#clrDate').value, port = $('#clrPort').value;
   if (!date) { alert('Choose a date.'); return; }
-  if (!confirm('Delete ALL entries for ' + date + ' · ' + port + '? This cannot be undone.')) return;
+  if (!confirm('Delete ALL entries and activity history for ' + date + ' · ' + port + '? This cannot be undone.')) return;
   try { const r = await api('admin/clear', {method: 'POST', body: JSON.stringify({code: adminCode, date, port})}); msg(r.deleted + ' entries deleted for ' + date + ' · ' + port + '.', 'ok'); snapshot = ''; }
   catch (e) { msg(e.message, 'err'); }
 };
