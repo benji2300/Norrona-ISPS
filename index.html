@@ -71,7 +71,9 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 .fld label,.lbl{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted);margin:0 0 6px;text-transform:uppercase;line-height:1.2}
 .timecell{display:flex;gap:6px;align-items:center}
 td input.clock{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.04em;min-width:96px}
-td input.clock.filled{background-color:#d6f5e4;border-color:#35a874;color:#0b4a2e}
+td input.clock.filled{font-size:18px;font-weight:900}
+td input.clock.filled.k-on{background-color:#d6f5e4;border-color:#35a874;color:#0b4a2e}
+td input.clock.filled.k-off{background-color:#fde0e3;border-color:#d9525e;color:#7a1522}
 .timecell .clr{flex:0 0 auto;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0}
 .timecell .clr.off{visibility:hidden}
 
@@ -96,6 +98,16 @@ main.wrap{padding-top:20px;padding-bottom:56px}
 .upload{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .upload input{display:none}
 
+/* ---------- search ---------- */
+.searchbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.12)}
+.sb-box{position:relative;flex:1 1 280px;max-width:520px}
+.sb-box .inp{padding-left:44px;padding-right:48px}
+.sb-ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:18px;pointer-events:none;opacity:.7}
+.sb-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:8px;border:0;background:transparent;color:#41566d;font-size:20px;cursor:pointer;padding:0}
+.sb-count{font-size:14px;color:var(--muted);font-weight:700}
+.nomatch{display:none!important}
+.nomatchmsg{padding:30px 20px;text-align:center;color:var(--muted);font-size:17px;border-bottom:1px solid var(--line)}
+
 /* ---------- table ---------- */
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;min-width:0}
@@ -117,6 +129,18 @@ td.act .btn+.btn{margin-left:6px}
 #status.err{color:#ffb4ba;font-weight:700}
 .add-row{padding:14px 20px;border-top:1px solid var(--line)}
 
+/* ---------- signed on / signed off rows ---------- */
+.stbadge{display:inline-flex;align-items:center;padding:7px 12px;border-radius:8px;font-weight:900;font-size:15px;letter-spacing:.07em;white-space:nowrap;margin-right:10px;vertical-align:middle}
+.stbadge.off{background:#d9525e;color:#fff}
+.stbadge.on{background:#1f9d63;color:#fff}
+tbody tr.st-off,tbody tr.st-off:nth-child(even),.cards tbody tr.st-off,.cards tbody tr.st-off:nth-child(even){background:rgba(217,82,94,.24)}
+tbody tr.st-on,tbody tr.st-on:nth-child(even),.cards tbody tr.st-on,.cards tbody tr.st-on:nth-child(even){background:rgba(31,157,99,.22)}
+tbody tr.st-off td:first-child{box-shadow:inset 6px 0 0 #ff6b7b}
+tbody tr.st-on td:first-child{box-shadow:inset 6px 0 0 #3ddc97}
+.cards tbody tr.st-off{box-shadow:inset 6px 0 0 #ff6b7b}
+.cards tbody tr.st-on{box-shadow:inset 6px 0 0 #3ddc97}
+.cards tbody tr.st-off td:first-child,.cards tbody tr.st-on td:first-child{box-shadow:none}
+
 /* ---------- scanner bar (menus with a Crew-No. column and a sign on / sign off time) ---------- */
 .scanbar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.2)}
 .scanstate{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.06em;min-width:0}
@@ -126,28 +150,31 @@ td.act .btn+.btn{margin-left:6px}
 .scanright{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .scancount{font-size:18px;font-weight:800;white-space:nowrap}
 .scandate{flex:1 1 100%;background:#4a2a10;border:1px solid #c98a3a;color:#ffe2bd;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:700}
-.scanres{flex:1 1 100%;border-radius:12px;padding:14px 18px;font-size:clamp(18px,3vw,26px);font-weight:800;border:2px solid;min-height:66px;display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
-.scanres .ic{font-size:1.3em;line-height:1}
+.scanres{flex:1 1 100%;border-radius:12px;padding:14px 18px;font-size:clamp(18px,3vw,26px);font-weight:800;border:2px solid;min-height:66px;display:flex;align-items:center;gap:16px;overflow-wrap:anywhere}
+.scanres .ic{font-size:1.5em;line-height:1}
 .scanres small{display:block;font-size:14px;font-weight:600;opacity:.92;margin-top:2px}
+.scanres .lbl{font-size:clamp(28px,5vw,44px);font-weight:900;letter-spacing:.07em;line-height:1.05;color:#fff;margin:0;padding:0;text-transform:none;display:block}
+.scanres .who{font-size:clamp(18px,3vw,26px);font-weight:800;margin-top:2px}
 .scanres.idle{border-style:dashed;border-color:var(--line);color:var(--muted);font-weight:600;font-size:16px}
-.scanres.ok{background:#12603f;border-color:#3ddc97;color:#e8fff3}
+.scanres.ok,.scanres.on{background:#12603f;border-color:#3ddc97;color:#e8fff3}
+.scanres.off{background:#8a1f2e;border-color:#ff7b8b;color:#fff0f2}
 .scanres.warn{background:#6b4a10;border-color:#f0b43a;color:#fff1d2}
 .scanres.err{background:#6a2430;border-color:#ff7b8b;color:#ffe3e6}
 tr.hit{animation:hit 2.6s ease-out}
-@keyframes hit{0%,40%{background:#17583f;box-shadow:inset 0 0 0 3px #3ddc97}100%{box-shadow:inset 0 0 0 3px rgba(61,220,151,0)}}
+@keyframes hit{0%,40%{box-shadow:inset 0 0 0 4px #ffffff}100%{box-shadow:inset 0 0 0 4px rgba(255,255,255,0)}}
 .sink{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;margin:0;pointer-events:none}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;max-width:min(560px,92vw);padding:14px 20px;border-radius:12px;font-weight:700;border:2px solid;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .toast.warn{background:#6b4a10;border-color:#f0b43a;color:#fff1d2}
 .toast.err{background:#6a2430;border-color:#ff7b8b;color:#ffe3e6}
 .toast.ok{background:#12603f;border-color:#3ddc97;color:#e8fff3}
 
-/* ---------- dialog (unknown card) ---------- */
+/* ---------- dialog (unknown card / remove a time) ---------- */
 .dlg{position:fixed;inset:0;z-index:100;background:rgba(3,10,22,.75);display:flex;align-items:center;justify-content:center;padding:20px}
 .dlg-box{width:100%;max-width:500px;background:var(--panel);border:2px solid #f0b43a;border-radius:16px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.6);outline:none}
 .dlg-box h3{margin:0 0 8px;font-size:22px;color:#ffd98a}
-.dlg-box p{margin:0 0 14px;font-size:17px}
+.dlg-box p{margin:0 0 14px;font-size:18px}
 .dlg-box .help{margin:0 0 16px}
-.dlg-box .row .btn{flex:1 1 180px;min-height:54px;font-size:17px}
+.dlg-box .row .btn{flex:1 1 180px;min-height:56px;font-size:18px}
 
 /* ---------- connection banner ---------- */
 .banner{background:#3b3010;border:1px solid #a8872a;border-radius:14px;padding:16px 20px;margin:18px 0 0;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
@@ -210,7 +237,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
 .cards tbody tr,.cards tbody tr:nth-child(even){display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 12px;margin:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
 .cards td{padding:0;border:0}
 .cards td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin-bottom:5px;text-transform:uppercase}
-.cards td.act{grid-column:1/-1;width:auto;text-align:right;display:flex;justify-content:flex-end;gap:8px}
+.cards td.act{grid-column:1/-1;width:auto;text-align:right;display:flex;justify-content:flex-end;align-items:center;gap:8px}
 .cards td.act .btn+.btn{margin-left:0}
 .cards tbody tr.msgrow{display:block;border:0;background:none;margin:0;padding:0}
 .cards td.tc{width:auto}
@@ -220,6 +247,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
 .cards td.sm input{min-width:0}
 .cards .timecell .clr{width:44px;height:46px}
 .cards .timecell .clr.off{display:none}
+.cards .nomatch{display:none!important}
 @media(max-width:899px){
   .wrap{padding-left:14px;padding-right:14px}
 }
@@ -233,7 +261,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
   .fieldrow .acts{justify-content:flex-end}
   .savebar .btn{flex:1}
   .cards tbody tr,.cards tbody tr:nth-child(even){grid-template-columns:1fr}
-  .scanbar{padding:12px 14px}
+  .scanbar,.searchbar{padding:12px 14px}
 }
 </style>
 </head>
@@ -287,6 +315,16 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
       <div id="scanDate" class="scandate hidden"></div>
       <div id="scanRes" class="scanres idle" role="status" aria-live="polite">Waiting for a scan…</div>
     </div>
+
+    <div class="searchbar" id="searchBar">
+      <div class="sb-box">
+        <span class="sb-ic">🔍</span>
+        <input id="search" class="inp" type="text" placeholder="Search a name…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search">
+        <button id="clearSearch" class="sb-clear hidden" type="button" aria-label="Clear search">✕</button>
+      </div>
+      <span class="sb-count" id="searchCount"></span>
+    </div>
+    <div id="noMatch" class="nomatchmsg hidden"></div>
 
     <div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
     <div id="addRow" class="add-row hidden"><button id="addBtn" class="btn add">＋ Add line</button></div>
@@ -444,6 +482,7 @@ const rid = p => p + Math.random().toString(36).slice(2, 7).replace(/[^a-z0-9]/g
 const fmtDate = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
 const nowTime = () => new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', hour12:false});
 const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const has = v => String(v ?? '').trim() !== '';
 function el(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -563,7 +602,7 @@ function applyConfig(cfg, rev) {
   if (dateEl.value > dateEl.max) dateEl.value = fmtDate(new Date());
   $('#dateNote').textContent = (cfg.daysAhead > 0 ? 'Entries can be made up to ' + cfg.daysAhead + ' days ahead. ' : 'Entries can only be made for today and earlier. ') + 'Each date and port has its own log, shared live between all devices.';
   if (!cfg.tabs.some(t => t.id === tab)) tab = cfg.tabs[0].id;
-  const nav = $('#tabs'); nav.replaceChildren(...cfg.tabs.map(t => el('button', {class: 'tab' + (t.id === tab ? ' active' : ''), type: 'button', text: t.name, onclick: () => { tab = t.id; applyTabClasses(); resetScanRes(); render(); }})));
+  const nav = $('#tabs'); nav.replaceChildren(...cfg.tabs.map(t => el('button', {class: 'tab' + (t.id === tab ? ' active' : ''), type: 'button', text: t.name, onclick: () => { tab = t.id; applyTabClasses(); resetScanRes(); clearSearch(); render(); }})));
   applyFavicon(cfg.favicon);
 }
 function applyTabClasses() {
@@ -640,17 +679,22 @@ function normTime(v) {
   const h = +m[1], mi = +m[2]; if (h > 23 || mi > 59) return null;
   return String(h).padStart(2, '0') + ':' + m[2];
 }
+// which time field is a "sign off" and which a "sign on" (by id or by the field name)
+const isOffF = f => f.type === 'time' && (f.key === 'signOff' || /signoff|^(off|out)/.test(norm(f.label)));
+const isOnF = f => f.type === 'time' && !isOffF(f) && (f.key === 'signOn' || /signon|^(on|in)(?![a-z])|^signin/.test(norm(f.label)));
+
 function makeCell(row, T, f) {
   const x = el('input', {type: 'text', 'aria-label': f.label, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'next'});
   x.value = row.data[f.key] || '';
   if (f.type === 'time') {
-    x.className = 'clock' + (x.value ? ' filled' : ''); x.placeholder = 'HH:MM'; x.maxLength = 5;
+    const kind = isOffF(f) ? 'off' : 'on';
+    x.className = 'clock k-' + kind + (x.value ? ' filled' : ''); x.placeholder = 'HH:MM'; x.maxLength = 5;
     // An empty time box does not open the keyboard (tablets): a tap just inserts the actual time.
     // When a time is there, a tap opens the number keyboard so it can be corrected.
     const kb = () => { x.inputMode = x.value ? 'numeric' : 'none'; };
     kb();
     const clr = el('button', {class: 'clr' + (x.value ? '' : ' off'), type: 'button', title: 'Clear time', 'aria-label': 'Clear time', text: '×'});
-    const set = v => { x.value = v; row.data[f.key] = v; x.classList.toggle('filled', !!v); clr.classList.toggle('off', !v); kb(); queue(row, T, {[f.key]: v}); flush(); updateScanBar(); };
+    const set = v => { x.value = v; row.data[f.key] = v; x.classList.toggle('filled', !!v); clr.classList.toggle('off', !v); kb(); queue(row, T, {[f.key]: v}); flush(); refreshRow(row); updateScanBar(); };
     x.addEventListener('click', () => { if (!x.value) { set(nowTime()); x.blur(); } });
     x.addEventListener('change', () => {
       const n = normTime(x.value);
@@ -677,9 +721,59 @@ const cellClass = f => f.type === 'time' ? 'tc' : f.key === 'name' ? 'nm' : (SHO
 // Table or cards? A table is used only when every column gets enough room; otherwise each line becomes a card.
 let lastCards = null;
 function wantCards(T) {
-  const need = T.fields.reduce((n, f) => n + (f.type === 'time' ? 168 : f.key === 'name' ? 220 : cellClass(f) === 'sm' ? 128 : 150), 80);
+  const need = T.fields.reduce((n, f) => n + (f.type === 'time' ? 168 : f.key === 'name' ? 220 : cellClass(f) === 'sm' ? 128 : 150), 80) + (scanInfo(T) ? 130 : 0);
   return $('#tableCard').clientWidth < need;
 }
+
+/* ---- signed on / signed off colours ---- */
+function stateOf(SC, row) {
+  if (!SC) return null;
+  if (SC.mode === 'toggle') return has(row.data[SC.onKey]) ? 'on' : has(row.data[SC.offKey]) ? 'off' : null;
+  return has(row.data[SC.timeKey]) ? (SC.mode === 'off' ? 'off' : 'on') : null;
+}
+function applyRowState(tr, row, SC) {
+  const st = stateOf(SC, row);
+  tr.classList.toggle('st-off', st === 'off'); tr.classList.toggle('st-on', st === 'on');
+  const b = tr.querySelector('.stbadge');
+  if (b) { b.className = 'stbadge' + (st ? ' ' + st : ' hidden'); b.textContent = st === 'off' ? 'SIGNED OFF' : st === 'on' ? 'SIGNED ON' : ''; }
+}
+function refreshRow(row) {
+  const tr = document.querySelector('#body tr[data-id="' + CSS.escape(row.id) + '"]');
+  if (tr) applyRowState(tr, row, scanInfo(tabCfg(tab)));
+}
+
+/* ---- search (in every menu) ---- */
+let query = '', rowsById = new Map();
+function fold(s) {                          // lower case, no accents: "Jákup" = "jakup", "Grønning" = "gronning"
+  return String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/ð/g, 'd').replace(/þ/g, 'th').replace(/ß/g, 'ss').replace(/ł/g, 'l').replace(/đ/g, 'd');
+}
+function applyFilter() {
+  const T = tabCfg(tab), terms = fold(query).split(/\s+/).filter(Boolean);
+  let shown = 0, total = 0;
+  document.querySelectorAll('#body tr[data-id]').forEach(tr => {
+    const row = rowsById.get(tr.dataset.id); if (!row) return;
+    const blank = !Object.values(row.data).some(has);       // a new empty line is always visible
+    if (!blank) total++;
+    let ok = true;
+    if (terms.length && !blank) {
+      const txt = fold(T.fields.filter(f => f.type !== 'time').map(f => row.data[f.key] || '').join(' | '));
+      ok = terms.every(t => txt.includes(t));
+    }
+    tr.classList.toggle('nomatch', !ok);
+    if (ok && !blank) shown++;
+  });
+  $('#searchCount').textContent = terms.length ? shown + ' of ' + total + ' shown' : (total ? total + (total === 1 ? ' line' : ' lines') : '');
+  const none = terms.length && total > 0 && shown === 0;
+  const nm = $('#noMatch'); nm.classList.toggle('hidden', !none); nm.textContent = none ? 'No one matches “' + query.trim() + '”.' : '';
+  $('#clearSearch').classList.toggle('hidden', !query);
+}
+function setSearch(v) { query = v; if ($('#search').value !== v) $('#search').value = v; applyFilter(); }
+function clearSearch() { if (query || $('#search').value) setSearch(''); }
+$('#search').addEventListener('input', e => { if (burst.s && /^[cC]\d{1,4}$/.test(burst.s) && burst.s.length >= 2 && burst.max <= GAP) return; query = e.target.value; applyFilter(); });
+$('#search').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); setSearch(''); } });
+$('#clearSearch').onclick = () => { setSearch(''); $('#search').focus(); };
+
 function render() {
   const T = tabCfg(tab); tab = T.id;
   lastCards = wantCards(T); $('#tableCard').classList.toggle('cards', lastCards);
@@ -700,9 +794,11 @@ function render() {
   const hr = el('tr'); for (const f of T.fields) hr.append(el('th', {text: f.label})); hr.append(el('th')); head.append(hr);
 
   const list = rows[T.id] || (rows[T.id] = []);
+  rowsById = new Map(list.map(r => [r.id, r]));
   const filled = list.filter(r => Object.values(r.data).some(v => String(v || '').trim())).length;
   $('#count').textContent = filled ? '· ' + filled + (filled === 1 ? ' entry' : ' entries') : '';
   $('#clearList').classList.toggle('hidden', !(T.upload && list.some(r => !r.virtual)));
+  $('#search').placeholder = T.fields.some(f => f.key === 'name') ? 'Search a name…' : 'Search…';
 
   if (!list.length) {
     const msg = T.upload && T.add === 'bottom' ? 'No entries yet – upload a list or press “＋ Add line” below.'
@@ -714,16 +810,19 @@ function render() {
     const tr = el('tr', {'data-id': row.id});
     for (const f of T.fields) tr.append(el('td', {'data-label': f.label, class: cellClass(f)}, makeCell(row, T, f)));
     const act = el('td', {class: 'act'});
+    if (SC) act.append(el('span', {class: 'stbadge hidden'}));
     if (T.add === 'inline') act.append(el('button', {class: 'btn add sq', type: 'button', title: 'Add a line below', 'aria-label': 'Add a line below', text: '+', onclick: () => addRow(i)}));
     act.append(el('button', {class: 'btn del sq', type: 'button', title: 'Remove this line', 'aria-label': 'Remove this line', text: '−', onclick: () => removeRow(row)}));
-    tr.append(act); body.append(tr);
+    tr.append(act); applyRowState(tr, row, SC); body.append(tr);
   });
+  applyFilter();
   updateScanBar();
   setTimeout(ensureSink, 0);
 }
 $('#addBtn').onclick = () => addRow((rows[tab] || []).length - 1);
 
 function addRow(after) {
+  clearSearch();
   const T = tabCfg(tab), list = rows[T.id], prev = list[after], next = list[after + 1];
   const position = !prev ? 1 : next ? (prev.position + next.position) / 2 : prev.position + 1;
   const row = {id: uuid(), position, data: {}};
@@ -762,8 +861,8 @@ $('#clearList').onclick = async () => {
 // A USB barcode scanner works like a keyboard: it "types" C + 1-4 digits and then presses Enter.
 // On every menu that has a Crew-No. column and a sign on / sign off time the page listens for that, finds the number
 // in the Crew-No. column and sets the time (exactly like a tap on the time box).
-//   • only a SIGN ON time  -> a scan sets SIGN ON            (Crew sign on)
-//   • only a SIGN OFF time -> a scan sets SIGN OFF           (Crew sign off)
+//   • only a SIGN ON time  -> a scan sets SIGN ON            (Crew sign on)      scanning again asks "Are you sure?" and removes the time
+//   • only a SIGN OFF time -> a scan sets SIGN OFF           (Crew sign off)     scanning again asks "Are you sure?" and removes the time
 //   • both                 -> 1st scan = SIGN OFF, 2nd scan = SIGN ON, then the row resets itself   (Crew onboard)
 const SCAN_RE = /^[cC]\d{1,4}$/;
 const GAP = 100;                          // ms. A scanner types faster than this; a person does not.
@@ -777,18 +876,15 @@ function scanInfo(T) {                    // is this menu a scan menu? which fie
   const idf = T.fields.find(f => f.key === 'crewNo' || isIdLabel(f));
   if (!idf) return null;
   const times = T.fields.filter(f => f.type === 'time');
-  const isOff = f => f.key === 'signOff' || /signoff|^(off|out)/.test(norm(f.label));
-  const isOn = f => f.key === 'signOn' || /signon|^(on|in)(?![a-z])/.test(norm(f.label)) || /^sign?in/.test(norm(f.label));
-  const offF = times.find(isOff), onF = times.find(f => f !== offF && isOn(f));
+  const offF = times.find(isOffF), onF = times.find(isOnF);
   if (offF && onF) return {mode: 'toggle', idKey: idf.key, offKey: offF.key, onKey: onF.key, timeKey: offF.key, label: 'signed off'};
-  if (onF) return {mode: 'on', idKey: idf.key, timeKey: onF.key, label: 'signed on'};
-  if (offF) return {mode: 'off', idKey: idf.key, timeKey: offF.key, label: 'signed off'};
-  return times.length ? {mode: 'on', idKey: idf.key, timeKey: times[0].key, label: 'registered'} : null;
+  if (onF) return {mode: 'on', idKey: idf.key, timeKey: onF.key, label: 'signed on', what: 'sign on'};
+  if (offF) return {mode: 'off', idKey: idf.key, timeKey: offF.key, label: 'signed off', what: 'sign off'};
+  return times.length ? {mode: 'on', idKey: idf.key, timeKey: times[0].key, label: 'registered', what: 'registered'} : null;
 }
 const normNo = v => String(v ?? '').trim().replace(/\s+/g, '').replace(/^[cC]/, '').replace(/^0+(?=\d)/, '');
-const isCell = t => !!(t && t.tagName === 'INPUT' && t.closest && t.closest('#body'));
+const isCell = t => !!(t && t.tagName === 'INPUT' && ((t.closest && t.closest('#body')) || t.id === 'search'));
 const dlgOpen = () => !$('#dlg').classList.contains('hidden');
-const has = v => String(v ?? '').trim() !== '';
 
 /* ---- sound ---- */
 let actx = null;
@@ -805,6 +901,7 @@ function tone(freq, dur, at = 0, type = 'sine', vol = .28) {
   o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + .02);
 }
 function feedback(kind) {
+  if (kind === 'on') kind = 'ok'; else if (kind === 'off') kind = 'out';
   if (kind === 'ok') { tone(880, .09); tone(1320, .13, .1); navigator.vibrate && navigator.vibrate(60); }
   else if (kind === 'out') { tone(1320, .09); tone(880, .13, .1); navigator.vibrate && navigator.vibrate(60); }
   else if (kind === 'warn') { tone(560, .16); tone(560, .16, .22); navigator.vibrate && navigator.vibrate([70, 50, 70]); }
@@ -820,16 +917,20 @@ const unlockAudio = () => { if (sound) audio(); };
 
 /* ---- feedback on screen ---- */
 function resetScanRes() { const r = $('#scanRes'); r.className = 'scanres idle'; r.textContent = 'Waiting for a scan…'; }
-function showResult(kind, icon, main, sub, sfx) {
+function showResult(kind, icon, main, sub, sfx, lbl) {
   const r = $('#scanRes'); r.className = 'scanres ' + kind; r.replaceChildren();
-  r.append(el('span', {class: 'ic', text: icon}), el('div', {}, el('div', {text: main}), sub ? el('small', {text: sub}) : null));
+  r.append(el('span', {class: 'ic', text: icon}), el('div', {}, lbl ? el('div', {class: 'lbl', text: lbl}) : null, el('div', {class: lbl ? 'who' : null, text: main}), sub ? el('small', {text: sub}) : null));
   feedback(sfx || kind);
   if (dlgOpen()) $('#dlgMore').textContent = 'Latest scan: ' + main;
 }
+// SIGNED OFF = red, SIGNED ON = green, with a large label
+function showSigned(kind, name, time, code, note) {
+  showResult(kind, kind === 'off' ? '↗' : '✔', name + ' · ' + time, code + (note ? ' – ' + note : ''), kind, kind === 'off' ? 'SIGNED OFF' : 'SIGNED ON');
+}
 let toastTimer = null;
-function toast(kind, msg) {
+function toast(kind, msg, quiet) {
   const t = $('#toast'); t.className = 'toast ' + kind; t.textContent = msg; clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.add('hidden'), 4500); feedback(kind);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), 5500); if (!quiet) feedback(kind);
 }
 function updateScanBar() {
   const T = tabCfg(tab), SC = scanInfo(T), bar = $('#scanBar');
@@ -843,7 +944,7 @@ function updateScanBar() {
   } else {
     const done = people.filter(r => has(r.data[SC.timeKey])).length;
     $('#scanCount').textContent = done + ' of ' + people.length + ' ' + SC.label;
-    $('#scanHint').textContent = 'Scan a crew card (C + number). No need to tap anywhere first.';
+    $('#scanHint').textContent = 'Scan a crew card (C + number). Scan again to remove the time (you are asked first).';
   }
   const notToday = dateEl.value !== fmtDate(new Date());
   const d = $('#scanDate'); d.classList.toggle('hidden', !notToday);
@@ -867,9 +968,10 @@ document.addEventListener('click', e => {
 });
 
 /* ---- reading the scanner ---- */
-function restoreCell(x, before) {         // the scanner typed into a table cell by accident: put the cell back as it was
+function restoreCell(x, before) {         // the scanner typed into a cell / the search box by accident: put it back as it was
   if (!x || x.tagName !== 'INPUT' || before == null) return;
   x.value = before;
+  if (x.id === 'search') { query = before; applyFilter(); return; }          // the search keeps its text
   x.dispatchEvent(new Event('input', {bubbles: true}));
   x.dispatchEvent(new Event('change', {bubbles: true}));
   x.blur();
@@ -885,7 +987,7 @@ document.addEventListener('keydown', e => {
     if (!burst.s) { burst.target = t; burst.before = t && t.tagName === 'INPUT' ? t.value : null; }
     else burst.max = Math.max(burst.max, now - burst.last);
     burst.s += e.key; burst.last = now;
-    // keep a scan out of the date / port / buttons (cells are put back afterwards)
+    // keep a scan out of the date / port / buttons (cells and the search box are put back afterwards)
     if (!isCell(t) && /^[cC]\d{0,4}$/.test(burst.s)) e.preventDefault();
     return;
   }
@@ -916,15 +1018,21 @@ function handleScan(digits, time) {
   const key = normNo(digits);
   const hits = (rows[T.id] || []).filter(r => normNo(r.data[SC.idKey]) === key);
   if (hits.length > 1) { showResult('err', '✖', code + ' is on the list ' + hits.length + ' times', 'Nothing was changed – remove the duplicate line first.'); return; }
-  if (!hits.length) { askUnknown(digits, time); return; }
+  if (!hits.length) { enqueueDlg({type: 'unknown', key: 'u' + key, digits, time}); return; }
   const row = hits[0], nameF = T.fields.find(f => f.key === 'name') || T.fields.find(f => /name/.test(norm(f.label)));
   const name = String(nameF ? row.data[nameF.key] || '' : '').trim() || 'Crew ' + code;
   if (SC.mode === 'toggle') { toggleScan(T, SC, row, name, code, time); return; }
-  const old = String(row.data[SC.timeKey] || '').trim();
-  if (old) { showResult('warn', '⚠', name + ' is already ' + SC.label + ' at ' + old, code + ' – the time was not changed.'); highlight(row.id); return; }
+  const old = String(row.data[SC.timeKey] || '').trim(), t = Date.now(), kind = SC.mode === 'off' ? 'off' : 'on';
+  if (old) {
+    // already registered: a quick double scan is ignored, a later scan asks before the time is removed
+    if (t - (lastScanAt.get(row.id) || 0) < REPEAT_MS) { showResult('warn', '⚠', name + ' was just scanned', 'Ignored – wait a moment before scanning the same card again.'); highlight(row.id); return; }
+    enqueueDlg({type: 'remove', key: 'r' + row.id, rowId: row.id, tabId: T.id, timeKey: SC.timeKey, what: SC.what, label: SC.label, old, name, digits});
+    return;
+  }
+  lastScanAt.set(row.id, t);
   row.data[SC.timeKey] = time; queue(row, T, {[SC.timeKey]: time}); flush();
   render(); highlight(row.id);
-  showResult('ok', '✔', name + ' · ' + time, code + ' ' + SC.label);
+  showSigned(kind, name, time, code, null);
 }
 
 /* Crew onboard: 1st scan = SIGN OFF (leaves), 2nd scan = SIGN ON (back). When both are filled the row clears itself. */
@@ -936,17 +1044,17 @@ function toggleScan(T, SC, row, name, code, time) {
   if (off && on) {                                          // leftover from an earlier trip: start a new one
     row.data[SC.onKey] = ''; row.data[SC.offKey] = time;
     queue(row, T, {[SC.onKey]: '', [SC.offKey]: time}); flush(); render(); highlight(row.id);
-    showResult('ok', '↗', name + ' · off ' + time, code + ' signed off – the earlier times were cleared.', 'out');
+    showSigned('off', name, time, code, 'the earlier times were cleared.');
     return;
   }
   if (!off) {
     row.data[SC.offKey] = time; queue(row, T, {[SC.offKey]: time}); flush(); render(); highlight(row.id);
-    if (!on) { showResult('ok', '↗', name + ' · off ' + time, code + ' signed off – scan again when back on board.', 'out'); return; }
-    showResult('ok', '↗', name + ' · off ' + time, code + ' – had a sign-on time, both are filled so the row resets.', 'out');
+    if (!on) { showSigned('off', name, time, code, 'scan again when back on board.'); return; }
+    showSigned('off', name, time, code, 'had a sign-on time, both are filled so the row resets.');
     scheduleReset(row.id, T.id, SC, time, on); return;
   }
   row.data[SC.onKey] = time; queue(row, T, {[SC.onKey]: time}); flush(); render(); highlight(row.id);
-  showResult('ok', '↙', name + ' · back on board ' + time, 'Off ' + off + ' · on ' + time + ' – the row resets by itself.');
+  showSigned('on', name, time, code, 'off ' + off + ' · on ' + time + ' – the row resets by itself.');
   scheduleReset(row.id, T.id, SC, off, time);
 }
 function scheduleReset(id, tabId, SC, offVal, onVal) {
@@ -960,46 +1068,62 @@ function scheduleReset(id, tabId, SC, offVal, onVal) {
   }, RESET_MS);
 }
 function highlight(id) {
-  const tr = document.querySelector('#body tr[data-id="' + CSS.escape(id) + '"]'); if (!tr) return;
+  const tr = document.querySelector('#body tr[data-id="' + CSS.escape(id) + '"]'); if (!tr || tr.classList.contains('nomatch')) return;   // a row hidden by the search stays hidden; the result box above shows what happened
   tr.classList.remove('hit'); void tr.offsetWidth; tr.classList.add('hit');
   tr.scrollIntoView({block: 'center', behavior: 'smooth'});
 }
 
-/* ---- a card that is not on the list: ask first ---- */
-const unknownQueue = [];
-function askUnknown(digits, time) {
-  const key = normNo(digits);
-  if (unknownQueue.some(u => normNo(u.digits) === key)) { feedback('warn'); return; }
-  unknownQueue.push({digits, time});
-  if (!dlgOpen()) showUnknown(); else updateDlgMore();
+/* ---- dialogs: a card that is not on the list / remove a time (always asked first) ---- */
+const dlgQueue = [];
+function enqueueDlg(item) {
+  if (dlgQueue.some(u => u.key === item.key)) { feedback('warn'); return; }
+  dlgQueue.push(item);
+  if (!dlgOpen()) showDlg(); else updateDlgMore();
 }
-function updateDlgMore() { const n = unknownQueue.length - 1; $('#dlgMore').textContent = n > 0 ? n + ' more unknown card' + (n > 1 ? 's' : '') + ' waiting.' : ''; }
-function showUnknown() {
-  const u = unknownQueue[0], SC = scanInfo(tabCfg(tab));
+function updateDlgMore() { const n = dlgQueue.length - 1; $('#dlgMore').textContent = n > 0 ? n + ' more waiting.' : ''; }
+function showDlg() {
+  const u = dlgQueue[0], SC = scanInfo(tabCfg(tab));
   if (!u || !SC) { closeDlg(); return; }
-  $('#dlgTitle').textContent = 'C' + u.digits + ' is not on the list';
-  $('#dlgMsg').textContent = 'Add it as a new line and mark it ' + SC.label + ' at ' + u.time + '?';
-  $('#dlgOk').textContent = '＋ Add line and mark ' + SC.label;
+  const ok = $('#dlgOk'), no = $('#dlgCancel');
+  if (u.type === 'unknown') {
+    $('#dlgTitle').textContent = 'C' + u.digits + ' is not on the list';
+    $('#dlgMsg').textContent = 'Add it as a new line and mark it ' + SC.label + ' at ' + u.time + '?';
+    ok.textContent = '＋ Add line and mark ' + SC.label; ok.className = 'btn gold'; no.textContent = 'Cancel';
+  } else {
+    $('#dlgTitle').textContent = 'Are you sure?';
+    $('#dlgMsg').textContent = u.name + ' (C' + u.digits + ') is already ' + u.label + ' at ' + u.old + '. Are you sure you want to remove the ' + u.what + ' time?';
+    ok.textContent = 'Yes, remove it'; ok.className = 'btn del'; no.textContent = 'No';
+  }
   updateDlgMore();
   $('#dlg').classList.remove('hidden');
   $('#dlgBox').focus();                    // focus the box, not a button, so a scanner's Enter can never press a button
   feedback('warn');
 }
 function closeDlg() { $('#dlg').classList.add('hidden'); setTimeout(ensureSink, 0); }
-function nextUnknown() { unknownQueue.shift(); if (unknownQueue.length) showUnknown(); else closeDlg(); }
+function nextDlg() { dlgQueue.shift(); if (dlgQueue.length) showDlg(); else closeDlg(); }
 $('#dlgOk').onclick = () => {
-  const u = unknownQueue[0], T = tabCfg(tab), SC = scanInfo(T);
-  if (u && SC) {
+  const u = dlgQueue[0]; if (!u) { closeDlg(); return; }
+  const T = tabCfg(tab), SC = scanInfo(T);
+  if (u.type === 'unknown' && SC) {
+    clearSearch();
     const list = rows[T.id] || (rows[T.id] = []), last = list[list.length - 1];
-    const row = {id: uuid(), position: last ? last.position + 1 : 1, data: {[SC.idKey]: u.digits, [SC.timeKey]: u.time}};
-    list.push(row); queue(row, T, {[SC.idKey]: u.digits, [SC.timeKey]: u.time}); flush();
+    const f = SC.mode === 'toggle' ? SC.offKey : SC.timeKey;
+    const row = {id: uuid(), position: last ? last.position + 1 : 1, data: {[SC.idKey]: u.digits, [f]: u.time}};
+    list.push(row); queue(row, T, {[SC.idKey]: u.digits, [f]: u.time}); flush(); lastScanAt.set(row.id, Date.now());
     render(); highlight(row.id);
-    showResult('ok', '＋', 'C' + u.digits + ' added as a new line · ' + u.time, 'Fill in the name when there is time.');
+    showSigned(SC.mode === 'on' ? 'on' : 'off', 'C' + u.digits, u.time, 'added as a new line', 'fill in the name when there is time.');
+  } else if (u.type === 'remove') {
+    const row = (rows[u.tabId] || []).find(r => r.id === u.rowId), T2 = tabCfg(u.tabId);
+    if (row && String(row.data[u.timeKey] || '').trim() === u.old) {
+      row.data[u.timeKey] = ''; queue(row, T2, {[u.timeKey]: ''}); flush(); lastScanAt.delete(row.id);
+      render(); highlight(row.id);
+      showResult('warn', '↺', u.name + ' · ' + u.what + ' removed', 'C' + u.digits + ' – the time ' + u.old + ' was removed. Scan again to register.', 'warn');
+    } else showResult('warn', '⚠', u.name, 'The time was already changed by someone else – nothing removed.');
   }
-  nextUnknown();
+  nextDlg();
 };
-$('#dlgCancel').onclick = () => nextUnknown();
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && dlgOpen()) { e.preventDefault(); nextUnknown(); } });
+$('#dlgCancel').onclick = () => nextDlg();
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && dlgOpen()) { e.preventDefault(); nextDlg(); } });
 
 /* ---- upload (QRP / XLSX / CSV / TXT) ---- */
 function parseDelimited(text) {
@@ -1051,7 +1175,7 @@ async function readXlsx(buf) {
 }
 
 /* ---- QuickReport (.QRP) reader: takes the text from every report page and rebuilds the table ---- */
-// A column that holds name AND rank in one cell, e.g. "Bogi Petersen, 'Captain"
+// A column that holds name AND rank in one cell, e.g. "Bogi Petersen, 'Captain"  or  "Leivur Øregaard, Cook Basic"
 const COMBINED = ['nameandrank', 'nameogrank', 'navnogrank', 'namerank', 'nameandposition', 'navnogstilling', 'crewnameandrank'];
 const ID_HEADS = ['crewno', 'crewnumber', 'crewname', ...COMBINED];
 function readQrp(buf) {
@@ -1158,11 +1282,34 @@ function matchColumns(head, fields) {
   pass(synNames);                    // then words that mean the same
   return res;
 }
-// "Bogi Petersen, 'Captain"  ->  ["Bogi Petersen", "Captain"]    (the apostrophe marks where the rank starts)
-function splitNameRank(v) {
-  const s = String(v ?? '').replace(/\s+/g, ' ').trim();
-  const m = s.match(/^(.*?)\s*,\s*['’‘`´]\s*(.*)$/);
-  return m ? [m[1].trim(), m[2].trim()] : [s, ''];
+
+// Name and rank in one cell. Two forms occur in the same file:
+//   "Bogi Petersen, 'Captain"          (an apostrophe marks where the rank starts)
+//   "Leivur Øregaard, Cook Basic"      (no apostrophe: the rank is the LAST part after a comma)
+// Names can contain commas too ("Jeppe Grønning, Sørensen, Cook Basic"), and so can ranks ("1. Officer, SSO").
+const APOS = /^(.*?)\s*,\s*['’‘`´]\s*(.*)$/;
+const sq = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+function rankVocabulary(values) {
+  const V = new Set(), cnt = new Map();
+  for (const raw of values) {
+    const s = sq(raw), m = s.match(APOS);
+    if (m) { V.add(norm(m[2])); continue; }                 // ranks that were marked with an apostrophe are certain
+    const parts = s.split(',').map(x => x.trim()).filter(Boolean);
+    if (parts.length >= 2) { const k = norm(parts[parts.length - 1]); cnt.set(k, (cnt.get(k) || 0) + 1); }
+  }
+  for (const [k, n] of cnt) if (n >= 2) V.add(k);          // a last part that occurs on several lines is a rank, not a surname
+  return V;
+}
+function splitNameRank(v, V) {
+  const s = sq(v), m = s.match(APOS);
+  if (m) return [m[1].trim(), m[2].trim()];
+  const parts = s.split(',').map(x => x.trim()).filter(x => x !== '');
+  if (parts.length < 2) return [s, ''];
+  for (let k = Math.min(3, parts.length - 1); k >= 1; k--) {      // a known (longest) rank at the end first
+    const cand = parts.slice(-k).join(', ');
+    if (V.has(norm(cand))) return [parts.slice(0, -k).join(', '), cand];
+  }
+  return [parts.slice(0, -1).join(', '), parts[parts.length - 1]];
 }
 // A heading like "Name and Rank" is turned into two columns: CrewName and Rank.
 function expandCombined(data) {
@@ -1170,11 +1317,12 @@ function expandCombined(data) {
     const c = data[r].findIndex(v => COMBINED.includes(norm(v)));
     if (c < 0) continue;
     const width = data[r].length, addRank = !data[r].some(v => norm(v) === 'rank');
+    const V = rankVocabulary(data.slice(r + 1).map(row => row[c]));
     return data.map((row, i) => {
       if (i < r) return row;
       const a = row.slice(); while (a.length < width) a.push('');
       if (i === r) { a[c] = 'CrewName'; if (addRank) a.push('Rank'); return a; }
-      const [n, rk] = splitNameRank(a[c]); a[c] = n; if (addRank) a.push(rk); return a;
+      const [n, rk] = splitNameRank(a[c], V); a[c] = n; if (addRank) a.push(rk); return a;
     });
   }
   return data;
@@ -1191,13 +1339,20 @@ function toEntries(data, T) {
     const m = matchColumns(data[r].map(norm), df);
     if (m.filter(i => i >= 0).length >= Math.min(2, df.length) || (nameIdx >= 0 && m[nameIdx] >= 0)) { hdr = r; map = m; break; }
   }
-  const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();     // also removes non-breaking spaces
-  const body = (hdr >= 0 ? data.slice(hdr + 1) : data).filter(r => r.some(v => clean(v)));
-  return body.map(r => {
+  const body = (hdr >= 0 ? data.slice(hdr + 1) : data).filter(r => r.some(v => sq(v)));
+  let out = body.map(r => {
     const o = {};
-    df.forEach((f, i) => { const c = hdr >= 0 ? map[i] : i; if (c >= 0 && r[c] != null && clean(r[c])) o[f.key] = clean(r[c]); });
+    df.forEach((f, i) => { const c = hdr >= 0 ? map[i] : i; if (c >= 0 && r[c] != null && sq(r[c])) o[f.key] = sq(r[c]); });
     return o;
   }).filter(o => Object.keys(o).length);
+  // On crew lists a line whose Crew-No. is not a number is not a person (for example a total or a note such as "= Minimum crew …")
+  const idF = df.find(f => f.key === 'crewNo' || isIdLabel(f));
+  if (idF) {
+    const skipped = [];
+    out = out.filter(o => { const v = o[idF.key]; if (!v || /^[cC]?\d{1,6}$/.test(v)) return true; skipped.push(v); return false; });
+    out.skipped = skipped;
+  }
+  return out;
 }
 $('#upload').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
@@ -1205,13 +1360,15 @@ $('#upload').onchange = async e => {
   try {
     const data = /\.qrp$/i.test(file.name) ? readQrp(await file.arrayBuffer())
       : /\.xlsx$/i.test(file.name) ? await readXlsx(await file.arrayBuffer()) : parseDelimited(await file.text());
-    const list = toEntries(data, T);
+    const list = toEntries(data, T), skipped = list.skipped || [];
     if (!list.length) throw new Error('No entries found in the file');
     await settle();
     await api('rows', {method: 'POST', body: JSON.stringify({date: dateEl.value, port: portEl.value, tab: T.id, rows: list})});
     writeStamp = Date.now();
+    clearSearch();
     await load(true);
-    say(list.length + (list.length === 1 ? ' entry' : ' entries') + ' imported');
+    say(list.length + (list.length === 1 ? ' entry' : ' entries') + ' imported' + (skipped.length ? ' · ' + skipped.length + ' line' + (skipped.length > 1 ? 's' : '') + ' skipped' : ''));
+    if (skipped.length) toast('warn', skipped.length + ' line' + (skipped.length > 1 ? 's were' : ' was') + ' skipped because the Crew-No. is not a number: “' + skipped.slice(0, 3).join('”, “') + '”' + (skipped.length > 3 ? ' …' : ''), true);
   } catch (err) { alert('Import failed: ' + err.message); }
   finally { e.target.value = ''; setTimeout(ensureSink, 0); }
 };
@@ -1287,7 +1444,7 @@ async function changeTarget() {
   if (!dateEl.value) dateEl.value = fmtDate(new Date());
   if (dateEl.value > dateEl.max) { alert('You can only select up to ' + CFG.daysAhead + ' days ahead.'); dateEl.value = fmtDate(new Date()); }
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  unknownQueue.length = 0; if (dlgOpen()) closeDlg(); resetScanRes();
+  dlgQueue.length = 0; if (dlgOpen()) closeDlg(); resetScanRes(); clearSearch();
   await settle(); snapshot = ''; await load(true);
   updateScanBar(); ensureSink();
 }
