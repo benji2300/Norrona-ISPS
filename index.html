@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a2342" id="themeColor">
@@ -51,7 +51,7 @@ h1 b{color:var(--accent)}
 .btn.sq{min-width:44px;width:44px;padding:0;font-size:22px;line-height:1}
 .btn.sm{min-height:36px;min-width:36px;padding:4px 10px;font-size:14px}
 
-/* ---------- form controls (same look and the same height on desktop, iPad and iPhone) ---------- */
+/* ---------- form controls (same look and the same height on desktop, tablets and phones) ---------- */
 .inp,td input,select,.fld input,.login input{
   display:block;width:100%;height:46px;min-height:46px;margin:0;background-color:var(--field);color:var(--field-ink);border:2px solid var(--field-line);border-radius:10px;padding:0 12px;font-size:16px;line-height:1.2;font-weight:600;min-width:0;text-align:left}
 td input{font-weight:500;text-overflow:ellipsis;min-width:90px}
@@ -60,9 +60,7 @@ input:focus,select:focus{outline:3px solid var(--accent);outline-offset:1px;bord
 input[type=text],input[type=password],input[type=number],input[type=date],select{-webkit-appearance:none;appearance:none;border-radius:10px}
 input[type=color]{padding:3px;height:46px;cursor:pointer}
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--accent);flex:0 0 auto}
-/* drop-down arrow that looks the same everywhere (Safari draws its own double-arrow otherwise) */
 select{padding-right:42px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230b1f38' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;background-size:14px 9px}
-/* iPad / iPhone: Safari shows a centred date with its own height, so it is lined up with the other fields here */
 input[type=date]{position:relative;line-height:42px;padding-right:46px}
 input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.3em;display:block}
 input[type=date]::-webkit-datetime-edit{padding:0}
@@ -118,6 +116,38 @@ td.act .btn+.btn{margin-left:6px}
 #status.err{color:#ffb4ba;font-weight:700}
 .add-row{padding:14px 20px;border-top:1px solid var(--line)}
 
+/* ---------- scanner bar (Crew sign on / Crew sign off) ---------- */
+.scanbar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.2)}
+.scanstate{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.06em;min-width:0}
+.scanstate i{flex:0 0 auto;width:14px;height:14px;border-radius:50%;background:#3ddc97;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,151,.6)}70%{box-shadow:0 0 0 12px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+.scanstate small{display:block;font-weight:500;letter-spacing:0;color:var(--muted);font-size:13px}
+.scanright{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.scancount{font-size:18px;font-weight:800;white-space:nowrap}
+.scandate{flex:1 1 100%;background:#4a2a10;border:1px solid #c98a3a;color:#ffe2bd;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:700}
+.scanres{flex:1 1 100%;border-radius:12px;padding:14px 18px;font-size:clamp(18px,3vw,26px);font-weight:800;border:2px solid;min-height:66px;display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
+.scanres .ic{font-size:1.3em;line-height:1}
+.scanres small{display:block;font-size:14px;font-weight:600;opacity:.92;margin-top:2px}
+.scanres.idle{border-style:dashed;border-color:var(--line);color:var(--muted);font-weight:600;font-size:16px}
+.scanres.ok{background:#12603f;border-color:#3ddc97;color:#e8fff3}
+.scanres.warn{background:#6b4a10;border-color:#f0b43a;color:#fff1d2}
+.scanres.err{background:#6a2430;border-color:#ff7b8b;color:#ffe3e6}
+tr.hit{animation:hit 2.6s ease-out}
+@keyframes hit{0%,40%{background:#17583f;box-shadow:inset 0 0 0 3px #3ddc97}100%{box-shadow:inset 0 0 0 3px rgba(61,220,151,0)}}
+.sink{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;margin:0;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;max-width:min(560px,92vw);padding:14px 20px;border-radius:12px;font-weight:700;border:2px solid;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.warn{background:#6b4a10;border-color:#f0b43a;color:#fff1d2}
+.toast.err{background:#6a2430;border-color:#ff7b8b;color:#ffe3e6}
+.toast.ok{background:#12603f;border-color:#3ddc97;color:#e8fff3}
+
+/* ---------- dialog (unknown card) ---------- */
+.dlg{position:fixed;inset:0;z-index:100;background:rgba(3,10,22,.75);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg-box{width:100%;max-width:500px;background:var(--panel);border:2px solid #f0b43a;border-radius:16px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.6);outline:none}
+.dlg-box h3{margin:0 0 8px;font-size:22px;color:#ffd98a}
+.dlg-box p{margin:0 0 14px;font-size:17px}
+.dlg-box .help{margin:0 0 16px}
+.dlg-box .row .btn{flex:1 1 180px;min-height:54px;font-size:17px}
+
 /* ---------- connection banner ---------- */
 .banner{background:#3b3010;border:1px solid #a8872a;border-radius:14px;padding:16px 20px;margin:18px 0 0;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
 .banner .grow{flex:1 1 280px}
@@ -152,9 +182,8 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
 .warn{background:#4a2a10;border:1px solid #c98a3a;color:#ffe2bd;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
 .acts{display:flex;gap:6px}
 
-/* ---------- iPad and other tablets / touch screens ---------- */
+/* ---------- tablets / touch screens ---------- */
 @media (max-width:1180px){
-  /* the menu stays on screen while you scroll a long list */
   .tabs{position:sticky;top:0;z-index:30;margin-top:16px;box-shadow:0 8px 14px -8px rgba(0,0,0,.55)}
   .filters{gap:14px}
   .note{flex-basis:100%;order:3}
@@ -172,7 +201,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
   .fieldrow{grid-template-columns:1fr 200px auto}
 }
 
-/* ---------- cards: every line becomes a card when the table would be too tight (decided in JavaScript) ---------- */
+/* ---------- cards: every line becomes a card when a table would be too tight (decided in JavaScript) ---------- */
 .cards .scroll{overflow:visible}
 .cards table,.cards thead,.cards tbody,.cards tr,.cards td{display:block}
 .cards table{min-width:0}
@@ -203,6 +232,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
   .fieldrow .acts{justify-content:flex-end}
   .savebar .btn{flex:1}
   .cards tbody tr,.cards tbody tr:nth-child(even){grid-template-columns:1fr}
+  .scanbar{padding:12px 14px}
 }
 </style>
 </head>
@@ -248,6 +278,14 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
         <input id="upload" type="file" accept=".qrp,.xlsx,.csv,.txt">
       </div>
     </div>
+
+    <div id="scanBar" class="scanbar hidden">
+      <div class="scanstate"><i></i><div><span id="scanTitle">READY TO SCAN</span><small>Scan a crew card (C + number). No need to tap anywhere first.</small></div></div>
+      <div class="scanright"><span class="scancount" id="scanCount"></span><button id="sndBtn" class="btn sm" type="button">🔊 Sound on</button></div>
+      <div id="scanDate" class="scandate hidden"></div>
+      <div id="scanRes" class="scanres idle" role="status" aria-live="polite">Waiting for a scan…</div>
+    </div>
+
     <div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
     <div id="addRow" class="add-row hidden"><button id="addBtn" class="btn add">＋ Add line</button></div>
     <div class="foot"><span id="help"></span><span id="status"></span></div>
@@ -316,7 +354,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
       <div class="pad">
         <div id="tabList"></div>
         <button id="addTab" class="btn add">＋ Add menu</button>
-        <div class="help">Removing or renaming a field never deletes saved data – it just stops being shown and exported.</div>
+        <div class="help">Removing or renaming a field never deletes saved data – it just stops being shown and exported. Card scanning works on every menu that has a field called Crew-No. and a time field.</div>
       </div>
     </section>
 
@@ -354,11 +392,24 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
   </div>
 </main>
 
+<!-- hidden field that keeps the keyboard focus, so a barcode scanner always has a target (never opens an on-screen keyboard) -->
+<input id="scanSink" class="sink" type="text" readonly inputmode="none" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<div id="dlg" class="dlg hidden" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgMsg">
+  <div class="dlg-box" id="dlgBox" tabindex="-1">
+    <h3 id="dlgTitle"></h3>
+    <p id="dlgMsg"></p>
+    <div id="dlgMore" class="help"></div>
+    <div class="row"><button id="dlgOk" class="btn gold" type="button"></button><button id="dlgCancel" class="btn" type="button">Cancel</button></div>
+  </div>
+</div>
+
 <script>
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
-const LS_URL = 'norrona_isps_api_url', LS_CFG = 'norrona_isps_cfg', SS_ADMIN = 'norrona_isps_admin';
+const LS_URL = 'norrona_isps_api_url', LS_CFG = 'norrona_isps_cfg', SS_ADMIN = 'norrona_isps_admin', LS_SOUND = 'norrona_isps_sound';
 const DEFAULT_API = 'https://norrona-isps.benjaminfridlund121.workers.dev';
 const DEFAULT_FAVICON = 'https://www.smyrilline.com/wp-content/themes/lunnar-smyrilline/images/logo.svg';
 const FALLBACK_ICON = 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#0a2342'/><circle cx='32' cy='32' r='23' fill='none' stroke='#e9b949' stroke-width='4'/><text x='32' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='28' text-anchor='middle' fill='#fff'>N</text></svg>");
@@ -487,6 +538,7 @@ dateEl.value = fmtDate(new Date());
 let tab = null, rows = {}, snapshot = '';
 const pending = new Map();
 let flushTimer = null, flushing = false, failures = 0, pollTimer = null;
+let writeStamp = 0;                       // time of the latest save / delete, so an older poll answer never overwrites it
 
 const tabCfg = id => CFG.tabs.find(t => t.id === id) || CFG.tabs[0];
 const hasTime = T => T.fields.some(f => f.type === 'time');
@@ -508,7 +560,7 @@ function applyConfig(cfg, rev) {
   if (dateEl.value > dateEl.max) dateEl.value = fmtDate(new Date());
   $('#dateNote').textContent = (cfg.daysAhead > 0 ? 'Entries can be made up to ' + cfg.daysAhead + ' days ahead. ' : 'Entries can only be made for today and earlier. ') + 'Each date and port has its own log, shared live between all devices.';
   if (!cfg.tabs.some(t => t.id === tab)) tab = cfg.tabs[0].id;
-  const nav = $('#tabs'); nav.replaceChildren(...cfg.tabs.map(t => el('button', {class: 'tab' + (t.id === tab ? ' active' : ''), type: 'button', text: t.name, onclick: () => { tab = t.id; applyTabClasses(); render(); }})));
+  const nav = $('#tabs'); nav.replaceChildren(...cfg.tabs.map(t => el('button', {class: 'tab' + (t.id === tab ? ' active' : ''), type: 'button', text: t.name, onclick: () => { tab = t.id; applyTabClasses(); resetScanRes(); render(); }})));
   applyFavicon(cfg.favicon);
 }
 function applyTabClasses() {
@@ -532,14 +584,15 @@ function group(list) {
   return g;
 }
 async function load(force) {
-  if (!force && (pending.size || flushing || isEditing())) return;
-  const key = dateEl.value + '|' + portEl.value;
+  if (!force && (pending.size || flushing || isEditing() || dlgOpen())) return;
+  const key = dateEl.value + '|' + portEl.value, started = Date.now();
   try {
     const d = await api('log?date=' + encodeURIComponent(dateEl.value) + '&port=' + encodeURIComponent(portEl.value));
     failures = 0;
+    if (writeStamp >= started) return;                       // something was saved while this answer was on its way – it is already out of date
     if (typeof d.rev === 'number' && d.rev !== cfgRev) { await loadConfig(); return load(true); }
     if (key !== dateEl.value + '|' + portEl.value) return;
-    if (!force && (pending.size || flushing || isEditing())) return;
+    if (!force && (pending.size || flushing || isEditing() || dlgOpen())) return;
     const snap = JSON.stringify(d.rows);
     if (!force && snap === snapshot) { say('Up to date · ' + new Date().toLocaleTimeString('en-GB')); return; }
     snapshot = snap; rows = group(d.rows); render();
@@ -565,6 +618,7 @@ async function flush() {
     for (const [id, p] of [...pending]) {
       const sent = {...p.fields};
       await api('row', {method:'POST', body: JSON.stringify({date: p.date, port: p.port, tab: p.tab, id, position: p.position, fields: sent})});
+      writeStamp = Date.now();
       const cur = pending.get(id);
       if (cur) { for (const f of Object.keys(sent)) if (cur.fields[f] === sent[f]) delete cur.fields[f]; if (!Object.keys(cur.fields).length) pending.delete(id); }
     }
@@ -588,12 +642,12 @@ function makeCell(row, T, f) {
   x.value = row.data[f.key] || '';
   if (f.type === 'time') {
     x.className = 'clock' + (x.value ? ' filled' : ''); x.placeholder = 'HH:MM'; x.maxLength = 5;
-    // An empty time box does not open the keyboard (iPad / iPhone): a tap just inserts the actual time.
+    // An empty time box does not open the keyboard (tablets): a tap just inserts the actual time.
     // When a time is there, a tap opens the number keyboard so it can be corrected.
     const kb = () => { x.inputMode = x.value ? 'numeric' : 'none'; };
     kb();
     const clr = el('button', {class: 'clr' + (x.value ? '' : ' off'), type: 'button', title: 'Clear time', 'aria-label': 'Clear time', text: '×'});
-    const set = v => { x.value = v; row.data[f.key] = v; x.classList.toggle('filled', !!v); clr.classList.toggle('off', !v); kb(); queue(row, T, {[f.key]: v}); flush(); };
+    const set = v => { x.value = v; row.data[f.key] = v; x.classList.toggle('filled', !!v); clr.classList.toggle('off', !v); kb(); queue(row, T, {[f.key]: v}); flush(); updateScanBar(); };
     x.addEventListener('click', () => { if (!x.value) { set(nowTime()); x.blur(); } });
     x.addEventListener('change', () => {
       const n = normTime(x.value);
@@ -608,6 +662,7 @@ function makeCell(row, T, f) {
   x.addEventListener('input', () => {
     if (f.type === 'number') x.value = x.value.replace(/\D/g, '');
     row.data[f.key] = x.value; queue(row, T, {[f.key]: x.value});
+    if (f.key === 'crewNo') updateScanBar();
   });
   x.addEventListener('blur', () => { if (pending.size) flush(); });
   return x;
@@ -628,12 +683,13 @@ function render() {
   $('#uploadBox').classList.toggle('hidden', !T.upload);
   $('#addRow').classList.toggle('hidden', T.add !== 'bottom');
   $('#addBtn').textContent = '＋ Add line';
+  const SC = scanInfo(T);
   const bits = [];
   if (T.upload) bits.push(T.add === 'none' ? 'Add entries by uploading a list (.QRP, Excel or CSV).' : 'Upload a list (.QRP, Excel or CSV) or add lines by hand.');
   else if (T.add !== 'none') bits.push('Fill in the details by hand.');
   if (T.add === 'inline') bits.push('＋ adds a line below, − removes it.');
   else if (T.add === 'bottom') bits.push(T.upload ? 'Use “Add line” for extra entries.' : 'Press “Add line” for each new line, − removes a line.');
-  if (hasTime(T)) bits.push('Tap an empty time box to insert the actual time (24-hour).');
+  if (hasTime(T)) bits.push(SC ? 'Scan a crew card to set the time, or tap an empty time box.' : 'Tap an empty time box to insert the actual time (24-hour).');
   $('#help').textContent = bits.join(' ');
 
   const head = $('#head'), body = $('#body'); head.replaceChildren(); body.replaceChildren();
@@ -650,13 +706,15 @@ function render() {
     body.append(el('tr', {class: 'msgrow'}, el('td', {class: 'empty', colspan: T.fields.length + 1, text: msg})));
   }
   list.forEach((row, i) => {
-    const tr = el('tr');
+    const tr = el('tr', {'data-id': row.id});
     for (const f of T.fields) tr.append(el('td', {'data-label': f.label, class: cellClass(f)}, makeCell(row, T, f)));
     const act = el('td', {class: 'act'});
     if (T.add === 'inline') act.append(el('button', {class: 'btn add sq', type: 'button', title: 'Add a line below', 'aria-label': 'Add a line below', text: '+', onclick: () => addRow(i)}));
     act.append(el('button', {class: 'btn del sq', type: 'button', title: 'Remove this line', 'aria-label': 'Remove this line', text: '−', onclick: () => removeRow(row)}));
     tr.append(act); body.append(tr);
   });
+  updateScanBar();
+  setTimeout(ensureSink, 0);
 }
 $('#addBtn').onclick = () => addRow((rows[tab] || []).length - 1);
 
@@ -671,13 +729,199 @@ async function removeRow(row) {
   const T = tabCfg(tab);
   pending.delete(row.id);
   if (!row.virtual) {
-    try { await api('row?id=' + encodeURIComponent(row.id), {method: 'DELETE'}); }
+    try { await api('row?id=' + encodeURIComponent(row.id), {method: 'DELETE'}); writeStamp = Date.now(); }
     catch (e) { say('Could not remove the line: ' + e.message, true); return; }
   }
   rows[T.id] = rows[T.id].filter(r => r !== row);
   if (T.add === 'inline' && !rows[T.id].length) rows[T.id].push({id: uuid(), position: 1, data: {}, virtual: true});
   snapshot = ''; render(); say('Line removed');
 }
+
+/* ============================ crew card scanner ============================ */
+// A USB barcode scanner works like a keyboard: it "types" C + 1-4 digits and then presses Enter.
+// On Crew sign on / Crew sign off the page listens for that, finds the number in the Crew-No. column
+// and sets the time (exactly like a tap on the time box).
+const SCAN_RE = /^[cC]\d{1,4}$/;
+const GAP = 100;                          // ms. A scanner types faster than this; a person does not.
+let sound = localStorage.getItem(LS_SOUND) !== 'off';
+let burst = {s: '', last: 0, max: 0, target: null, before: null};
+const resetBurst = () => { burst = {s: '', last: 0, max: 0, target: null, before: null}; };
+
+function scanInfo(T) {                    // is this menu a scan menu? which time field is set?
+  if (!T) return null;
+  const idf = T.fields.find(f => f.key === 'crewNo');
+  const timeF = (T.id === 'off' && T.fields.find(f => f.key === 'signOff' && f.type === 'time')) || T.fields.find(f => f.type === 'time');
+  return idf && timeF ? {timeKey: timeF.key, label: timeF.key === 'signOff' ? 'signed off' : 'signed on'} : null;
+}
+const normNo = v => String(v ?? '').trim().replace(/\s+/g, '').replace(/^[cC]/, '').replace(/^0+(?=\d)/, '');
+const isCell = t => !!(t && t.tagName === 'INPUT' && t.closest && t.closest('#body'));
+const dlgOpen = () => !$('#dlg').classList.contains('hidden');
+
+/* ---- sound ---- */
+let actx = null;
+function audio() {
+  if (!sound) return null;
+  try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch { return null; }
+  return actx;
+}
+function tone(freq, dur, at = 0, type = 'sine', vol = .28) {
+  const c = audio(); if (!c) return;
+  const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + at;
+  o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + .01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + .02);
+}
+function feedback(kind) {
+  if (kind === 'ok') { tone(880, .09); tone(1320, .13, .1); navigator.vibrate && navigator.vibrate(60); }
+  else if (kind === 'warn') { tone(560, .16); tone(560, .16, .22); navigator.vibrate && navigator.vibrate([70, 50, 70]); }
+  else { tone(220, .28, 0, 'square', .2); tone(165, .36, .3, 'square', .2); navigator.vibrate && navigator.vibrate([200, 80, 200]); }
+}
+function updateSoundBtn() { $('#sndBtn').textContent = sound ? '🔊 Sound on' : '🔇 Sound off'; }
+$('#sndBtn').onclick = () => {
+  sound = !sound; localStorage.setItem(LS_SOUND, sound ? 'on' : 'off'); updateSoundBtn();
+  if (sound) { audio(); tone(880, .09); tone(1320, .12, .1); }
+};
+const unlockAudio = () => { if (sound) audio(); };
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, unlockAudio, {passive: true}));
+
+/* ---- feedback on screen ---- */
+function resetScanRes() { const r = $('#scanRes'); r.className = 'scanres idle'; r.textContent = 'Waiting for a scan…'; }
+function showResult(kind, icon, main, sub) {
+  const r = $('#scanRes'); r.className = 'scanres ' + kind; r.replaceChildren();
+  r.append(el('span', {class: 'ic', text: icon}), el('div', {}, el('div', {text: main}), sub ? el('small', {text: sub}) : null));
+  feedback(kind);
+  if (dlgOpen()) $('#dlgMore').textContent = 'Latest scan: ' + main;
+}
+let toastTimer = null;
+function toast(kind, msg) {
+  const t = $('#toast'); t.className = 'toast ' + kind; t.textContent = msg; clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), 4500); feedback(kind);
+}
+function updateScanBar() {
+  const T = tabCfg(tab), SC = scanInfo(T), bar = $('#scanBar');
+  bar.classList.toggle('hidden', !SC);
+  if (!SC) return;
+  const list = rows[T.id] || [], total = list.filter(r => normNo(r.data.crewNo)).length;
+  const done = list.filter(r => normNo(r.data.crewNo) && String(r.data[SC.timeKey] || '').trim()).length;
+  $('#scanCount').textContent = done + ' of ' + total + ' ' + SC.label;
+  const notToday = dateEl.value !== fmtDate(new Date());
+  const d = $('#scanDate'); d.classList.toggle('hidden', !notToday);
+  d.textContent = notToday ? '⚠ The selected date is ' + dateEl.value + ', not today. Scans are saved on that date.' : '';
+  updateSoundBtn();
+}
+
+/* ---- keep the keyboard focus on a hidden field, so the scanner always has a target ---- */
+function ensureSink() {
+  if (isSettings() || dlgOpen() || !scanInfo(tabCfg(tab))) return;
+  const a = document.activeElement;
+  if (a && a !== document.body && a !== document.documentElement && a !== $('#scanSink')) return;
+  try { $('#scanSink').focus({preventScroll: true}); } catch {}
+}
+document.addEventListener('focusout', () => setTimeout(ensureSink, 60));
+window.addEventListener('focus', () => setTimeout(ensureSink, 60));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(ensureSink, 60); });
+document.addEventListener('click', e => {
+  if (e.target.closest && e.target.closest('input,select,textarea,label,#dlg')) return;
+  setTimeout(() => { const a = document.activeElement; if (a && a.tagName === 'BUTTON') a.blur(); ensureSink(); }, 0);
+});
+
+/* ---- reading the scanner ---- */
+function restoreCell(x, before) {         // the scanner typed into a table cell by accident: put the cell back as it was
+  if (!x || x.tagName !== 'INPUT' || before == null) return;
+  x.value = before;
+  x.dispatchEvent(new Event('input', {bubbles: true}));
+  x.dispatchEvent(new Event('change', {bubbles: true}));
+  x.blur();
+}
+document.addEventListener('keydown', e => {
+  if (isSettings() || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target;
+  if (t && t.closest && t.closest('#banner')) return;
+  const now = performance.now();
+
+  if (e.key && e.key.length === 1) {
+    if (burst.s && now - burst.last > GAP) resetBurst();
+    if (!burst.s) { burst.target = t; burst.before = t && t.tagName === 'INPUT' ? t.value : null; }
+    else burst.max = Math.max(burst.max, now - burst.last);
+    burst.s += e.key; burst.last = now;
+    // keep a scan out of the date / port / buttons (cells are put back afterwards)
+    if (!isCell(t) && /^[cC]\d{0,4}$/.test(burst.s)) e.preventDefault();
+    return;
+  }
+
+  if ((e.key === 'Enter' || e.key === 'Tab') && burst.s) {
+    const s = burst.s, cell = isCell(burst.target), fast = s.length >= 2 && burst.max <= GAP && now - burst.last <= GAP + 60;
+    const target = burst.target, before = burst.before;
+    resetBurst();
+    if (!fast) return;
+    const SC = scanInfo(tabCfg(tab));
+    if (SCAN_RE.test(s)) {
+      if (cell && !SC) return;                       // typing quickly in a normal cell: leave it alone
+      e.preventDefault(); e.stopPropagation();
+      if (cell) restoreCell(target, before);
+      handleScan(s.slice(1), nowTime());
+    } else if (s.length >= 3 && !cell && SC) {       // a barcode that is not a crew card
+      e.preventDefault(); e.stopPropagation();
+      showResult('err', '✖', 'Not a crew card', 'Read: ' + s);
+    }
+  }
+}, true);
+
+function handleScan(digits, time) {
+  const T = tabCfg(tab), SC = scanInfo(T);
+  const code = 'C' + digits;
+  if (!SC) { toast('warn', code + ' scanned – open “Crew sign on” or “Crew sign off” first.'); return; }
+  const key = normNo(digits);
+  const hits = (rows[T.id] || []).filter(r => normNo(r.data.crewNo) === key);
+  if (hits.length > 1) { showResult('err', '✖', code + ' is on the list ' + hits.length + ' times', 'Nothing was changed – remove the duplicate line first.'); return; }
+  if (!hits.length) { askUnknown(digits, time); return; }
+  const row = hits[0], name = String(row.data.name || '').trim() || 'Crew ' + code, old = String(row.data[SC.timeKey] || '').trim();
+  if (old) { showResult('warn', '⚠', name + ' is already ' + SC.label + ' at ' + old, code + ' – the time was not changed.'); highlight(row.id); return; }
+  row.data[SC.timeKey] = time; queue(row, T, {[SC.timeKey]: time}); flush();
+  render(); highlight(row.id);
+  showResult('ok', '✔', name + ' · ' + time, code + ' ' + SC.label);
+}
+function highlight(id) {
+  const tr = document.querySelector('#body tr[data-id="' + CSS.escape(id) + '"]'); if (!tr) return;
+  tr.classList.remove('hit'); void tr.offsetWidth; tr.classList.add('hit');
+  tr.scrollIntoView({block: 'center', behavior: 'smooth'});
+}
+
+/* ---- a card that is not on the list: ask first ---- */
+const unknownQueue = [];
+function askUnknown(digits, time) {
+  const key = normNo(digits);
+  if (unknownQueue.some(u => normNo(u.digits) === key)) { feedback('warn'); return; }
+  unknownQueue.push({digits, time});
+  if (!dlgOpen()) showUnknown(); else updateDlgMore();
+}
+function updateDlgMore() { const n = unknownQueue.length - 1; $('#dlgMore').textContent = n > 0 ? n + ' more unknown card' + (n > 1 ? 's' : '') + ' waiting.' : ''; }
+function showUnknown() {
+  const u = unknownQueue[0], SC = scanInfo(tabCfg(tab));
+  if (!u || !SC) { closeDlg(); return; }
+  $('#dlgTitle').textContent = 'C' + u.digits + ' is not on the list';
+  $('#dlgMsg').textContent = 'Add it as a new line and mark it ' + SC.label + ' at ' + u.time + '?';
+  $('#dlgOk').textContent = '＋ Add line and mark ' + SC.label;
+  updateDlgMore();
+  $('#dlg').classList.remove('hidden');
+  $('#dlgBox').focus();                    // focus the box, not a button, so a scanner's Enter can never press a button
+  feedback('warn');
+}
+function closeDlg() { $('#dlg').classList.add('hidden'); setTimeout(ensureSink, 0); }
+function nextUnknown() { unknownQueue.shift(); if (unknownQueue.length) showUnknown(); else closeDlg(); }
+$('#dlgOk').onclick = () => {
+  const u = unknownQueue[0], T = tabCfg(tab), SC = scanInfo(T);
+  if (u && SC) {
+    const list = rows[T.id] || (rows[T.id] = []), last = list[list.length - 1];
+    const row = {id: uuid(), position: last ? last.position + 1 : 1, data: {crewNo: u.digits, [SC.timeKey]: u.time}};
+    list.push(row); queue(row, T, {crewNo: u.digits, [SC.timeKey]: u.time}); flush();
+    render(); highlight(row.id);
+    showResult('ok', '＋', 'C' + u.digits + ' added as a new line · ' + u.time, 'Fill in the name when there is time.');
+  }
+  nextUnknown();
+};
+$('#dlgCancel').onclick = () => nextUnknown();
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && dlgOpen()) { e.preventDefault(); nextUnknown(); } });
 
 /* ---- upload (QRP / XLSX / CSV / TXT) ---- */
 function parseDelimited(text) {
@@ -862,10 +1106,11 @@ $('#upload').onchange = async e => {
     if (!list.length) throw new Error('No entries found in the file');
     await settle();
     await api('rows', {method: 'POST', body: JSON.stringify({date: dateEl.value, port: portEl.value, tab: T.id, rows: list})});
+    writeStamp = Date.now();
     await load(true);
     say(list.length + (list.length === 1 ? ' entry' : ' entries') + ' imported');
   } catch (err) { alert('Import failed: ' + err.message); }
-  finally { e.target.value = ''; }
+  finally { e.target.value = ''; setTimeout(ensureSink, 0); }
 };
 
 /* ---- Excel export (real .xlsx, no external libraries) ---- */
@@ -916,7 +1161,7 @@ function sheetName(name, used) {
 }
 $('#download').onclick = async () => {
   const code = prompt('Enter the download code:');
-  if (code === null) return;
+  if (code === null) { setTimeout(ensureSink, 0); return; }
   try {
     await settle();
     const log = await api('export', {method: 'POST', body: JSON.stringify({date: dateEl.value, port: portEl.value, code})});
@@ -932,12 +1177,16 @@ $('#download').onclick = async () => {
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     say('Log downloaded – it will be deleted ' + CFG.retentionDays + ' day' + (CFG.retentionDays === 1 ? '' : 's') + ' after the first download');
   } catch (err) { alert(err.status === 403 ? 'Incorrect code.' : 'Download failed: ' + err.message); }
+  setTimeout(ensureSink, 0);
 };
 
 async function changeTarget() {
   if (!dateEl.value) dateEl.value = fmtDate(new Date());
   if (dateEl.value > dateEl.max) { alert('You can only select up to ' + CFG.daysAhead + ' days ahead.'); dateEl.value = fmtDate(new Date()); }
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  unknownQueue.length = 0; if (dlgOpen()) closeDlg(); resetScanRes();
   await settle(); snapshot = ''; await load(true);
+  updateScanBar(); ensureSink();
 }
 dateEl.addEventListener('change', changeTarget);
 portEl.addEventListener('change', changeTarget);
