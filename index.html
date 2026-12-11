@@ -93,6 +93,7 @@ main.wrap{padding-top:20px;padding-bottom:56px}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line)}
 .panel-head h2{margin:0;font-size:20px;letter-spacing:.1em;color:var(--accent);overflow-wrap:anywhere}
 .count{font-size:13px;color:var(--muted);font-weight:600;margin-left:8px;letter-spacing:0}
+.upload{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .upload input{display:none}
 
 /* ---------- table ---------- */
@@ -116,7 +117,7 @@ td.act .btn+.btn{margin-left:6px}
 #status.err{color:#ffb4ba;font-weight:700}
 .add-row{padding:14px 20px;border-top:1px solid var(--line)}
 
-/* ---------- scanner bar (Crew sign on / Crew sign off) ---------- */
+/* ---------- scanner bar (menus with a Crew-No. column and a sign on / sign off time) ---------- */
 .scanbar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.2)}
 .scanstate{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.06em;min-width:0}
 .scanstate i{flex:0 0 auto;width:14px;height:14px;border-radius:50%;background:#3ddc97;animation:pulse 1.8s infinite}
@@ -274,13 +275,14 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
     <div class="panel-head">
       <h2><span id="title"></span><span id="count" class="count"></span></h2>
       <div id="uploadBox" class="upload">
+        <button id="clearList" class="btn del hidden" type="button">🗑 Clear list</button>
         <label class="btn" for="upload">⬆ Upload list</label>
         <input id="upload" type="file" accept=".qrp,.xlsx,.csv,.txt">
       </div>
     </div>
 
     <div id="scanBar" class="scanbar hidden">
-      <div class="scanstate"><i></i><div><span id="scanTitle">READY TO SCAN</span><small>Scan a crew card (C + number). No need to tap anywhere first.</small></div></div>
+      <div class="scanstate"><i></i><div><span id="scanTitle">READY TO SCAN</span><small id="scanHint">Scan a crew card (C + number). No need to tap anywhere first.</small></div></div>
       <div class="scanright"><span class="scancount" id="scanCount"></span><button id="sndBtn" class="btn sm" type="button">🔊 Sound on</button></div>
       <div id="scanDate" class="scandate hidden"></div>
       <div id="scanRes" class="scanres idle" role="status" aria-live="polite">Waiting for a scan…</div>
@@ -354,7 +356,7 @@ details.tabcard .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
       <div class="pad">
         <div id="tabList"></div>
         <button id="addTab" class="btn add">＋ Add menu</button>
-        <div class="help">Removing or renaming a field never deletes saved data – it just stops being shown and exported. Card scanning works on every menu that has a field called Crew-No. and a time field.</div>
+        <div class="help">Removing or renaming a field never deletes saved data – it just stops being shown and exported. Card scanning works on every menu that has a field called Crew-No. and a time field. A menu with both a SIGN OFF and a SIGN ON time works in both directions (see the scan bar).</div>
       </div>
     </section>
 
@@ -441,6 +443,7 @@ const uuid = () => crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() 
 const rid = p => p + Math.random().toString(36).slice(2, 7).replace(/[^a-z0-9]/g, 'x');
 const fmtDate = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
 const nowTime = () => new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', hour12:false});
+const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function el(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -662,14 +665,15 @@ function makeCell(row, T, f) {
   x.addEventListener('input', () => {
     if (f.type === 'number') x.value = x.value.replace(/\D/g, '');
     row.data[f.key] = x.value; queue(row, T, {[f.key]: x.value});
-    if (f.key === 'crewNo') updateScanBar();
+    const SC = scanInfo(T); if (SC && f.key === SC.idKey) updateScanBar();
   });
   x.addEventListener('blur', () => { if (pending.size) flush(); });
   return x;
 }
 
 const SHORT_KEYS = ['card', 'crewNo', 'fireCard'];
-const cellClass = f => f.type === 'time' ? 'tc' : f.key === 'name' ? 'nm' : (SHORT_KEYS.includes(f.key) || f.type === 'number') ? 'sm' : null;
+const isIdLabel = f => /^crewn(o|umber)/.test(norm(f.label));
+const cellClass = f => f.type === 'time' ? 'tc' : f.key === 'name' ? 'nm' : (SHORT_KEYS.includes(f.key) || isIdLabel(f) || f.type === 'number') ? 'sm' : null;
 // Table or cards? A table is used only when every column gets enough room; otherwise each line becomes a card.
 let lastCards = null;
 function wantCards(T) {
@@ -698,6 +702,7 @@ function render() {
   const list = rows[T.id] || (rows[T.id] = []);
   const filled = list.filter(r => Object.values(r.data).some(v => String(v || '').trim())).length;
   $('#count').textContent = filled ? '· ' + filled + (filled === 1 ? ' entry' : ' entries') : '';
+  $('#clearList').classList.toggle('hidden', !(T.upload && list.some(r => !r.virtual)));
 
   if (!list.length) {
     const msg = T.upload && T.add === 'bottom' ? 'No entries yet – upload a list or press “＋ Add line” below.'
@@ -737,25 +742,53 @@ async function removeRow(row) {
   snapshot = ''; render(); say('Line removed');
 }
 
+/* ---- clear the whole list of the open menu (to upload a corrected list) ---- */
+$('#clearList').onclick = async () => {
+  const T = tabCfg(tab), list = (rows[T.id] || []).filter(r => !r.virtual);
+  if (!list.length) return;
+  if (!confirm('Remove ALL ' + list.length + ' lines in “' + T.name + '” for ' + dateEl.value + ' · ' + portEl.value + '?\n\nThis cannot be undone.')) { ensureSink(); return; }
+  await settle();
+  const btn = $('#clearList'); btn.disabled = true;
+  const ids = list.map(r => r.id); let done = 0, failed = 0;
+  const run = async () => { while (ids.length) { const id = ids.shift(); try { await api('row?id=' + encodeURIComponent(id), {method: 'DELETE'}); done++; } catch { failed++; } say('Removing… ' + done + ' / ' + list.length); } };
+  await Promise.all([run(), run(), run(), run()]);
+  writeStamp = Date.now(); btn.disabled = false; snapshot = '';
+  await load(true);
+  say(failed ? done + ' lines removed, ' + failed + ' could not be removed – press Clear list again' : 'The list was cleared', !!failed);
+  ensureSink();
+};
+
 /* ============================ crew card scanner ============================ */
 // A USB barcode scanner works like a keyboard: it "types" C + 1-4 digits and then presses Enter.
-// On Crew sign on / Crew sign off the page listens for that, finds the number in the Crew-No. column
-// and sets the time (exactly like a tap on the time box).
+// On every menu that has a Crew-No. column and a sign on / sign off time the page listens for that, finds the number
+// in the Crew-No. column and sets the time (exactly like a tap on the time box).
+//   • only a SIGN ON time  -> a scan sets SIGN ON            (Crew sign on)
+//   • only a SIGN OFF time -> a scan sets SIGN OFF           (Crew sign off)
+//   • both                 -> 1st scan = SIGN OFF, 2nd scan = SIGN ON, then the row resets itself   (Crew onboard)
 const SCAN_RE = /^[cC]\d{1,4}$/;
 const GAP = 100;                          // ms. A scanner types faster than this; a person does not.
+const RESET_MS = 2500, REPEAT_MS = 3000;
 let sound = localStorage.getItem(LS_SOUND) !== 'off';
 let burst = {s: '', last: 0, max: 0, target: null, before: null};
 const resetBurst = () => { burst = {s: '', last: 0, max: 0, target: null, before: null}; };
 
-function scanInfo(T) {                    // is this menu a scan menu? which time field is set?
+function scanInfo(T) {                    // is this menu a scan menu? which fields are used?
   if (!T) return null;
-  const idf = T.fields.find(f => f.key === 'crewNo');
-  const timeF = (T.id === 'off' && T.fields.find(f => f.key === 'signOff' && f.type === 'time')) || T.fields.find(f => f.type === 'time');
-  return idf && timeF ? {timeKey: timeF.key, label: timeF.key === 'signOff' ? 'signed off' : 'signed on'} : null;
+  const idf = T.fields.find(f => f.key === 'crewNo' || isIdLabel(f));
+  if (!idf) return null;
+  const times = T.fields.filter(f => f.type === 'time');
+  const isOff = f => f.key === 'signOff' || /signoff|^(off|out)/.test(norm(f.label));
+  const isOn = f => f.key === 'signOn' || /signon|^(on|in)(?![a-z])/.test(norm(f.label)) || /^sign?in/.test(norm(f.label));
+  const offF = times.find(isOff), onF = times.find(f => f !== offF && isOn(f));
+  if (offF && onF) return {mode: 'toggle', idKey: idf.key, offKey: offF.key, onKey: onF.key, timeKey: offF.key, label: 'signed off'};
+  if (onF) return {mode: 'on', idKey: idf.key, timeKey: onF.key, label: 'signed on'};
+  if (offF) return {mode: 'off', idKey: idf.key, timeKey: offF.key, label: 'signed off'};
+  return times.length ? {mode: 'on', idKey: idf.key, timeKey: times[0].key, label: 'registered'} : null;
 }
 const normNo = v => String(v ?? '').trim().replace(/\s+/g, '').replace(/^[cC]/, '').replace(/^0+(?=\d)/, '');
 const isCell = t => !!(t && t.tagName === 'INPUT' && t.closest && t.closest('#body'));
 const dlgOpen = () => !$('#dlg').classList.contains('hidden');
+const has = v => String(v ?? '').trim() !== '';
 
 /* ---- sound ---- */
 let actx = null;
@@ -773,6 +806,7 @@ function tone(freq, dur, at = 0, type = 'sine', vol = .28) {
 }
 function feedback(kind) {
   if (kind === 'ok') { tone(880, .09); tone(1320, .13, .1); navigator.vibrate && navigator.vibrate(60); }
+  else if (kind === 'out') { tone(1320, .09); tone(880, .13, .1); navigator.vibrate && navigator.vibrate(60); }
   else if (kind === 'warn') { tone(560, .16); tone(560, .16, .22); navigator.vibrate && navigator.vibrate([70, 50, 70]); }
   else { tone(220, .28, 0, 'square', .2); tone(165, .36, .3, 'square', .2); navigator.vibrate && navigator.vibrate([200, 80, 200]); }
 }
@@ -786,10 +820,10 @@ const unlockAudio = () => { if (sound) audio(); };
 
 /* ---- feedback on screen ---- */
 function resetScanRes() { const r = $('#scanRes'); r.className = 'scanres idle'; r.textContent = 'Waiting for a scan…'; }
-function showResult(kind, icon, main, sub) {
+function showResult(kind, icon, main, sub, sfx) {
   const r = $('#scanRes'); r.className = 'scanres ' + kind; r.replaceChildren();
   r.append(el('span', {class: 'ic', text: icon}), el('div', {}, el('div', {text: main}), sub ? el('small', {text: sub}) : null));
-  feedback(kind);
+  feedback(sfx || kind);
   if (dlgOpen()) $('#dlgMore').textContent = 'Latest scan: ' + main;
 }
 let toastTimer = null;
@@ -801,9 +835,16 @@ function updateScanBar() {
   const T = tabCfg(tab), SC = scanInfo(T), bar = $('#scanBar');
   bar.classList.toggle('hidden', !SC);
   if (!SC) return;
-  const list = rows[T.id] || [], total = list.filter(r => normNo(r.data.crewNo)).length;
-  const done = list.filter(r => normNo(r.data.crewNo) && String(r.data[SC.timeKey] || '').trim()).length;
-  $('#scanCount').textContent = done + ' of ' + total + ' ' + SC.label;
+  const list = rows[T.id] || [], people = list.filter(r => normNo(r.data[SC.idKey]));
+  if (SC.mode === 'toggle') {
+    const out = people.filter(r => has(r.data[SC.offKey]) && !has(r.data[SC.onKey])).length;
+    $('#scanCount').textContent = out + ' of ' + people.length + ' off the ship';
+    $('#scanHint').textContent = '1st scan = SIGN OFF, next scan = SIGN ON. The row then resets by itself.';
+  } else {
+    const done = people.filter(r => has(r.data[SC.timeKey])).length;
+    $('#scanCount').textContent = done + ' of ' + people.length + ' ' + SC.label;
+    $('#scanHint').textContent = 'Scan a crew card (C + number). No need to tap anywhere first.';
+  }
   const notToday = dateEl.value !== fmtDate(new Date());
   const d = $('#scanDate'); d.classList.toggle('hidden', !notToday);
   d.textContent = notToday ? '⚠ The selected date is ' + dateEl.value + ', not today. Scans are saved on that date.' : '';
@@ -867,19 +908,56 @@ document.addEventListener('keydown', e => {
   }
 }, true);
 
+const lastScanAt = new Map();
 function handleScan(digits, time) {
   const T = tabCfg(tab), SC = scanInfo(T);
   const code = 'C' + digits;
-  if (!SC) { toast('warn', code + ' scanned – open “Crew sign on” or “Crew sign off” first.'); return; }
+  if (!SC) { toast('warn', code + ' scanned – open a menu with a Crew-No. column first (for example Crew sign on).'); return; }
   const key = normNo(digits);
-  const hits = (rows[T.id] || []).filter(r => normNo(r.data.crewNo) === key);
+  const hits = (rows[T.id] || []).filter(r => normNo(r.data[SC.idKey]) === key);
   if (hits.length > 1) { showResult('err', '✖', code + ' is on the list ' + hits.length + ' times', 'Nothing was changed – remove the duplicate line first.'); return; }
   if (!hits.length) { askUnknown(digits, time); return; }
-  const row = hits[0], name = String(row.data.name || '').trim() || 'Crew ' + code, old = String(row.data[SC.timeKey] || '').trim();
+  const row = hits[0], nameF = T.fields.find(f => f.key === 'name') || T.fields.find(f => /name/.test(norm(f.label)));
+  const name = String(nameF ? row.data[nameF.key] || '' : '').trim() || 'Crew ' + code;
+  if (SC.mode === 'toggle') { toggleScan(T, SC, row, name, code, time); return; }
+  const old = String(row.data[SC.timeKey] || '').trim();
   if (old) { showResult('warn', '⚠', name + ' is already ' + SC.label + ' at ' + old, code + ' – the time was not changed.'); highlight(row.id); return; }
   row.data[SC.timeKey] = time; queue(row, T, {[SC.timeKey]: time}); flush();
   render(); highlight(row.id);
   showResult('ok', '✔', name + ' · ' + time, code + ' ' + SC.label);
+}
+
+/* Crew onboard: 1st scan = SIGN OFF (leaves), 2nd scan = SIGN ON (back). When both are filled the row clears itself. */
+function toggleScan(T, SC, row, name, code, time) {
+  const t = Date.now(), prev = lastScanAt.get(row.id) || 0;
+  if (t - prev < REPEAT_MS) { showResult('warn', '⚠', name + ' was just scanned', 'Ignored – wait a moment before scanning the same card again.'); highlight(row.id); return; }
+  lastScanAt.set(row.id, t);
+  const off = String(row.data[SC.offKey] || '').trim(), on = String(row.data[SC.onKey] || '').trim();
+  if (off && on) {                                          // leftover from an earlier trip: start a new one
+    row.data[SC.onKey] = ''; row.data[SC.offKey] = time;
+    queue(row, T, {[SC.onKey]: '', [SC.offKey]: time}); flush(); render(); highlight(row.id);
+    showResult('ok', '↗', name + ' · off ' + time, code + ' signed off – the earlier times were cleared.', 'out');
+    return;
+  }
+  if (!off) {
+    row.data[SC.offKey] = time; queue(row, T, {[SC.offKey]: time}); flush(); render(); highlight(row.id);
+    if (!on) { showResult('ok', '↗', name + ' · off ' + time, code + ' signed off – scan again when back on board.', 'out'); return; }
+    showResult('ok', '↗', name + ' · off ' + time, code + ' – had a sign-on time, both are filled so the row resets.', 'out');
+    scheduleReset(row.id, T.id, SC, time, on); return;
+  }
+  row.data[SC.onKey] = time; queue(row, T, {[SC.onKey]: time}); flush(); render(); highlight(row.id);
+  showResult('ok', '↙', name + ' · back on board ' + time, 'Off ' + off + ' · on ' + time + ' – the row resets by itself.');
+  scheduleReset(row.id, T.id, SC, off, time);
+}
+function scheduleReset(id, tabId, SC, offVal, onVal) {
+  setTimeout(() => {
+    const row = (rows[tabId] || []).find(r => r.id === id), T = tabCfg(tabId);
+    if (!row || T.id !== tabId) return;
+    if (row.data[SC.offKey] !== offVal || row.data[SC.onKey] !== onVal) return;   // changed meanwhile – leave it
+    row.data[SC.offKey] = ''; row.data[SC.onKey] = '';
+    queue(row, T, {[SC.offKey]: '', [SC.onKey]: ''}); flush();
+    if (tab === tabId && !isEditing() && !dlgOpen()) render();
+  }, RESET_MS);
 }
 function highlight(id) {
   const tr = document.querySelector('#body tr[data-id="' + CSS.escape(id) + '"]'); if (!tr) return;
@@ -913,8 +991,8 @@ $('#dlgOk').onclick = () => {
   const u = unknownQueue[0], T = tabCfg(tab), SC = scanInfo(T);
   if (u && SC) {
     const list = rows[T.id] || (rows[T.id] = []), last = list[list.length - 1];
-    const row = {id: uuid(), position: last ? last.position + 1 : 1, data: {crewNo: u.digits, [SC.timeKey]: u.time}};
-    list.push(row); queue(row, T, {crewNo: u.digits, [SC.timeKey]: u.time}); flush();
+    const row = {id: uuid(), position: last ? last.position + 1 : 1, data: {[SC.idKey]: u.digits, [SC.timeKey]: u.time}};
+    list.push(row); queue(row, T, {[SC.idKey]: u.digits, [SC.timeKey]: u.time}); flush();
     render(); highlight(row.id);
     showResult('ok', '＋', 'C' + u.digits + ' added as a new line · ' + u.time, 'Fill in the name when there is time.');
   }
@@ -971,9 +1049,11 @@ async function readXlsx(buf) {
   }
   return out;
 }
-const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /* ---- QuickReport (.QRP) reader: takes the text from every report page and rebuilds the table ---- */
+// A column that holds name AND rank in one cell, e.g. "Bogi Petersen, 'Captain"
+const COMBINED = ['nameandrank', 'nameogrank', 'navnogrank', 'namerank', 'nameandposition', 'navnogstilling', 'crewnameandrank'];
+const ID_HEADS = ['crewno', 'crewnumber', 'crewname', ...COMBINED];
 function readQrp(buf) {
   const u8 = new Uint8Array(buf), dv = new DataView(buf);
   const pages = [];
@@ -1027,11 +1107,11 @@ function pageToTable(items) {
     const ln = lines.find(l => Math.abs(l.y - it.y) <= 4);
     if (ln) ln.items.push(it); else lines.push({y: it.y, items: [it]});
   }
-  const hi = lines.findIndex(l => l.items.length >= 3 && l.items.some(i => ['crewno', 'crewnumber', 'crewname'].includes(norm(i.text))));
+  const hi = lines.findIndex(l => l.items.length >= 3 && l.items.some(i => ID_HEADS.includes(norm(i.text))));
   if (hi < 0) return null;
   const cols = lines[hi].items.slice().sort((a, b) => a.L - b.L).map(i => ({label: i.text.trim(), start: i.L - 8}));
   // The columns that identify a person (Crew-No. and CrewName). A line without them belongs to the person above it.
-  let idCols = cols.map((c, k) => ['crewno', 'crewnumber', 'crewname'].includes(norm(c.label)) ? k : -1).filter(k => k >= 0);
+  let idCols = cols.map((c, k) => ID_HEADS.includes(norm(c.label)) ? k : -1).filter(k => k >= 0);
   if (!idCols.length) idCols = [0, 1];
   const rows = [];
   for (const ln of lines.slice(hi + 1)) {
@@ -1061,6 +1141,7 @@ const SYN = [
   ['name', 'navn', 'nafn', 'fullname', 'employee', 'crewname', 'visitorname'],
   ['title', 'position', 'stilling', 'starv', 'jobtitle', 'jobtitel', 'role', 'rank'],
   ['card', 'cardno', 'cardnumber', 'nr', 'no', 'number', 'kort', 'kortnr', 'kortnummer'],
+  ['crewno', 'crewnumber', 'crewnr'],
 ];
 const ownNames = f => [norm(f.key), norm(f.label), norm(f.label.replace(/\(.*?\)/g, ''))].filter(Boolean);
 const synNames = f => { const own = ownNames(f), out = new Set(); SYN.forEach(g => { if (g.some(x => own.includes(x))) g.forEach(x => out.add(x)); }); return out; };
@@ -1077,7 +1158,29 @@ function matchColumns(head, fields) {
   pass(synNames);                    // then words that mean the same
   return res;
 }
+// "Bogi Petersen, 'Captain"  ->  ["Bogi Petersen", "Captain"]    (the apostrophe marks where the rank starts)
+function splitNameRank(v) {
+  const s = String(v ?? '').replace(/\s+/g, ' ').trim();
+  const m = s.match(/^(.*?)\s*,\s*['’‘`´]\s*(.*)$/);
+  return m ? [m[1].trim(), m[2].trim()] : [s, ''];
+}
+// A heading like "Name and Rank" is turned into two columns: CrewName and Rank.
+function expandCombined(data) {
+  for (let r = 0; r < Math.min(data.length, 20); r++) {
+    const c = data[r].findIndex(v => COMBINED.includes(norm(v)));
+    if (c < 0) continue;
+    const width = data[r].length, addRank = !data[r].some(v => norm(v) === 'rank');
+    return data.map((row, i) => {
+      if (i < r) return row;
+      const a = row.slice(); while (a.length < width) a.push('');
+      if (i === r) { a[c] = 'CrewName'; if (addRank) a.push('Rank'); return a; }
+      const [n, rk] = splitNameRank(a[c]); a[c] = n; if (addRank) a.push(rk); return a;
+    });
+  }
+  return data;
+}
 function toEntries(data, T) {
+  data = expandCombined(data);
   if (!data.length) return [];
   const df = T.fields.filter(f => f.type !== 'time');
   if (!df.length) throw new Error('This menu has no fields that can be filled from a list');
